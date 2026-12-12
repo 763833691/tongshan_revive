@@ -1,5 +1,6 @@
 import type { BuildingStatus } from "@/config"
 import { normalizeRing } from "@/lib/units"
+import { doorPair } from "@/lib/surveys"
 
 export interface BuildingFeature {
   /** CAD 句柄，跨重新提取保持稳定，用于持久化审核结果 */
@@ -7,8 +8,6 @@ export interface BuildingFeature {
   /** 人类可读序号（0001…） */
   code: string
   ring: [number, number][]
-  /** 用于裁剪的外扩基底（约 +0.8 m），避免切掉出檐；无则为 ring */
-  clipRing: [number, number][]
   centroid: [number, number]
   bbox: { west: number; south: number; east: number; north: number }
   areaM2: number
@@ -41,7 +40,6 @@ interface RawBuildingFeature {
     cad_handle?: string
     centroid?: [number, number]
     bbox?: number[]
-    clip_ring?: number[][]
   }
   geometry: { type: string; coordinates: number[][][] | number[][][][] }
 }
@@ -61,10 +59,6 @@ export function buildingsFromGeoJson(gj: BuildingGeoJson): BuildingFeature[] {
     if (!coords || coords.length < 3) continue
     const ring = normalizeRing(coords.map(([lon, lat]) => [lon, lat] as [number, number]))
     if (ring.length < 4) continue
-    const clipRing =
-      p.clip_ring && p.clip_ring.length >= 3
-        ? normalizeRing(p.clip_ring.map(([lon, lat]) => [lon, lat] as [number, number]))
-        : ring
     const bbox = p.bbox && p.bbox.length >= 4 ? p.bbox : null
     const lons = ring.map((c) => c[0])
     const lats = ring.map((c) => c[1])
@@ -72,7 +66,6 @@ export function buildingsFromGeoJson(gj: BuildingGeoJson): BuildingFeature[] {
       id,
       code: p.code ?? id,
       ring,
-      clipRing,
       centroid: p.centroid ?? [
         (Math.min(...lons) + Math.max(...lons)) / 2,
         (Math.min(...lats) + Math.max(...lats)) / 2,
@@ -141,6 +134,8 @@ export function buildingsToGeoJson(
         unit: b.unit,
         layer: b.layer,
         cad_handle: b.cadHandle,
+        cad_door: doorPair(b.id)?.paired ?? null,
+        door_candidates: doorPair(b.id)?.numbers ?? [],
         flags: b.flags,
         status: buildingStatusOf(b.id, statuses),
       },

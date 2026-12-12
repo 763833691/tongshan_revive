@@ -1,10 +1,16 @@
 import * as Cesium from "cesium"
+import { CurrentRoofLayer } from "./CurrentRoofLayer"
+import type { DoorAction } from "./CurrentDoorLabels"
+import { CulturalRelicLayer } from "./CulturalRelicLayer"
+import { DISTRICT_BADGE_HEIGHT, DISTRICT_BADGE_WIDTH, districtBadge } from "./districtBadge"
+import { constrainDistrictPosition, districtCameraBounds, districtViewSphere } from "./districtCamera"
 import "cesium/Build/Cesium/Widgets/widgets.css"
 import {
   BUILDING_CLIP_DEFAULT,
   BUILDING_STATUS_META,
   BUILDINGS_URL,
   CAMERA_MIN_PITCH_DEG,
+  CITY_CAMERA_RADIUS,
   GLOBE_HIDE_BELOW_HEIGHT,
   GRADE_COLOR,
   HOME_CENTER,
@@ -19,6 +25,7 @@ import {
   SELECT_OUTLINE_WIDTH_DEFAULT,
   SELECT_OUTLINE_WIDTH_MAX,
   SELECT_OUTLINE_WIDTH_MIN,
+  SURVEY_OUTLINE_COLOR,
   TILESET_CACHE_BYTES,
   TILESET_MAX_CACHE_OVERFLOW_BYTES,
   TILESET_MAX_SSE,
@@ -30,6 +37,13 @@ import {
   type BuildingStatus,
 } from "@/config"
 import { loadBuildings, type BuildingFeature } from "@/lib/buildings"
+import { polygons, type CourtyardRef, type CurrentBuilding } from "@/lib/currentBuildings"
+import { unitsWithDistrictEdits, type DistrictEdits } from "@/lib/mergedBuildingDistricts"
+import { finishOutline, type MapPoint, type OutlineClick } from "@/lib/outlineDrawing"
+import type { BuildingVisionOverlay, MapVisionSuggestion, VisionSuggestion } from "@/lib/buildingVision"
+import { hasDuplicateFootprint, hasModelEdges, overlapBlocksEdit } from "@/lib/buildingVisionEvidence"
+import { doorPair } from "@/lib/surveys"
+import { culturalRelicLocationsByName } from "@/lib/culturalRelics"
 import {
   clearStoredUnits,
   computeUnitMetrics,
@@ -37,7 +51,9 @@ import {
   loadUnits,
   normalizeRing,
   pointInRing,
+  pointInUnit,
   storeUnits,
+  unitParts,
   unitsToGeoJson,
   type UnitFeature,
 } from "@/lib/units"
@@ -92,9 +108,17 @@ export interface ControllerCallbacks {
   onBuildingsLoaded: (buildings: BuildingFeature[]) => void
   onBuildingsError: (message: string) => void
   onBuildingSelect: (id: string | null) => void
+  onCulturalRelicSelect: (name: string | null) => void
 }
 
 const EARTH_RADIUS = 6371008.8
+const CITY_CAMERA_BOUNDS = new Cesium.BoundingSphere(
+  Cesium.Cartesian3.fromDegrees(HOME_CENTER.lon, HOME_CENTER.lat), CITY_CAMERA_RADIUS,
+)
+
+function withinCityView(position: Cesium.Cartesian3) {
+  return Cesium.Cartesian3.distanceSquared(position, CITY_CAMERA_BOUNDS.center) <= CITY_CAMERA_RADIUS ** 2
+}
 
 const STATUS_COLORS: Record<BuildingStatus, Cesium.Color> = {
   pending: Cesium.Color.fromCssColorString(BUILDING_STATUS_META.pending.color),
@@ -102,25 +126,37 @@ const STATUS_COLORS: Record<BuildingStatus, Cesium.Color> = {
   rejected: Cesium.Color.fromCssColorString(BUILDING_STATUS_META.rejected.color),
 }
 const GOLD = Cesium.Color.fromCssColorString(SELECT_OUTLINE_COLOR)
+const SURVEY_COLOR = Cesium.Color.fromCssColorString(SURVEY_OUTLINE_COLOR)
+const REVIEW_LINE_WIDTH = 1.5
+const REVIEW_UNIT_BOUNDARY_COLOR = Cesium.Color.fromCssColorString("#fff5dc")
+const REVIEW_UNIT_BOUNDARY_STROKE = Cesium.Color.fromCssColorString("#192128")
+const REVIEW_UNIT_BOUNDARY_WIDTH = 5
 /** 选中高亮时，未选中分界线用浅色，压暗后仍能从模型上分开 */
 const DIM_OUTLINE_COLOR = "#f4f1e8"
 const DIM_OUTLINE_WIDTH = 1.6
-const DIM_LABEL_FILL = "#fffaf2"
-const DIM_LABEL_INK = "#101418"
 /** 只略压暗，选中范围在 updateWash 里挖空，贴图亮度不变 */
 const WASH_COLOR = "#1a2228"
 const WASH_ALPHA = 0.34
 const OUTLINE_FRAME_BUDGET_MS = 4
 const MOVING_TILESET_SSE = 24
+const BUILDING_CONTEXT_MARGIN_METERS = 24
+const DISTRICT_PITCH_LIMIT = -30
 
 type OutlineSamples = Generator<void, Cesium.Cartesian3[] | null>
 
 export class PlatformController {
   private viewer: Cesium.Viewer
+  private culturalRelics: CulturalRelicLayer | null = null
+  private selectedCulturalRelic: string | null = null
+  private currentRoofLayer: CurrentRoofLayer | null = null
   private tileset: Cesium.Cesium3DTileset | null = null
   private units: UnitFeature[] = []
+  private districtBase: UnitFeature[] = []
+  private districtEdits: DistrictEdits = {}
   private fills = new Map<number, Cesium.Entity>()
   private outlines = new Map<number, Cesium.Entity>()
+  private additionalUnitOutlines = new Map<number, Cesium.Entity[]>()
+  private additionalUnitFills = new Map<number, Cesium.Entity[]>()
   private labels = new Map<number, Cesium.Entity>()
   private clipColl: Cesium.ClippingPolygonCollection | null = null
   private selected: number | null = null
@@ -143,16 +179,21 @@ export class PlatformController {
   private opacity = 1
   private baseKind: BaseLayerKind = "satellite"
   private buildings: BuildingFeature[] = []
-  private buildingPoints: Cesium.PointPrimitiveCollection | null = null
-  private buildingPointById = new Map<string, Cesium.PointPrimitive>()
+  private buildingOutlines: Cesium.GroundPolylinePrimitive | null = null
+  private buildingOutlineStylesDirty = false
   private buildingMode = false
+  private surveyMapIds: Set<string> | null = null
   private buildingClip = BUILDING_CLIP_DEFAULT
   private selectedBuilding: string | null = null
   private buildingStatuses = new Map<string, BuildingStatus>()
-  private buildingOutline: Cesium.Entity | null = null
-  private buildingLabel: Cesium.Entity | null = null
+  private buildingOutline: Cesium.GroundPolylinePrimitive | null = null
+  private hoveredBuilding: string | null = null
+  private buildingHoverLabel = document.createElement("span")
+  private buildingHoverOutline: Cesium.GroundPolylinePrimitive | null = null
+  private buildingHoverFill: Cesium.GroundPrimitive | null = null
+  private buildingHoverPosition: Cesium.Cartesian2 | null = null
+  private buildingHoverFrame = 0
   private buildingHeights = new Map<string, number>()
-  private heightSyncTimer = 0
   private viewRefineTimer = 0
   private viewRefineAttempts = 0
   private selectedViewHeight = 0
@@ -183,7 +224,11 @@ export class PlatformController {
   private dimOutlineRetry = new Map<number, number>()
   private dimPump = 0
   private flightEndsAt = 0
-  private clamping = false
+  private lastCityPosition?: Cesium.Cartesian3
+  private districtView?: { unit: UnitFeature; bounds: ReturnType<typeof districtCameraBounds> }
+  private enteringDistrict = false
+  private districtPress?: Cesium.Cartesian2
+  private districtPressDragged = false
   private nearGlobeHidden = false
 
   constructor(container: HTMLElement, cb: ControllerCallbacks) {
@@ -209,6 +254,8 @@ export class PlatformController {
     this.viewer.clock.shouldAnimate = false
     this.viewer.scene.globe.enableLighting = false
     this.viewer.scene.screenSpaceCameraController.enableCollisionDetection = false
+    this.viewer.scene.screenSpaceCameraController.maximumZoomDistance = CITY_CAMERA_RADIUS
+    this.viewer.screenSpaceEventHandler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK)
     // 卫星底图贴在椭球面上，必须让球面不参与深度遮挡，
     // 否则模型地表略低于椭球面时会被底图盖住（看起来像“卫星图在模型上面”）。
     this.viewer.scene.globe.depthTestAgainstTerrain = false
@@ -226,9 +273,23 @@ export class PlatformController {
       Cesium.ScreenSpaceEventType.LEFT_CLICK,
     )
     this.handler.setInputAction(
+      (e: Cesium.ScreenSpaceEventHandler.PositionedEvent) => this.onLeftClick(e.position, "right-angle"),
+      Cesium.ScreenSpaceEventType.LEFT_CLICK,
+      Cesium.KeyboardEventModifier.SHIFT,
+    )
+    this.handler.setInputAction(
+      (e: Cesium.ScreenSpaceEventHandler.PositionedEvent) => this.onLeftClick(e.position, "courtyard"),
+      Cesium.ScreenSpaceEventType.LEFT_CLICK,
+      Cesium.KeyboardEventModifier.ALT,
+    )
+    this.handler.setInputAction(
       (e: Cesium.ScreenSpaceEventHandler.MotionEvent) => this.onMouseMove(e.endPosition),
       Cesium.ScreenSpaceEventType.MOUSE_MOVE,
     )
+    this.viewer.scene.canvas.addEventListener("pointerleave", this.clearBuildingHover)
+    this.buildingHoverLabel.className = "building-hover-label"
+    this.buildingHoverLabel.hidden = true
+    container.appendChild(this.buildingHoverLabel)
     this.handler.setInputAction(
       (e: Cesium.ScreenSpaceEventHandler.PositionedEvent) => this.onLeftDown(e.position),
       Cesium.ScreenSpaceEventType.LEFT_DOWN,
@@ -241,8 +302,9 @@ export class PlatformController {
     this.handler.setInputAction(() => {
       if (this.drawing) this.finishDrawing()
     }, Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK)
-    this.viewer.scene.preRender.addEventListener(this.clampCameraPitch)
+    this.viewer.scene.postUpdate.addEventListener(this.constrainCamera)
     this.viewer.scene.preRender.addEventListener(this.updateGlobeVisibility)
+    this.viewer.scene.postRender.addEventListener(this.applyBuildingOutlineStyles)
     this.viewer.camera.moveStart.addEventListener(this.onCameraMoveStart)
     this.viewer.camera.moveEnd.addEventListener(this.onCameraMoveEnd)
     window.addEventListener("keydown", this.onKeyDown)
@@ -250,6 +312,10 @@ export class PlatformController {
 
   private onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "Escape") return
+    if (this.selectedCulturalRelic !== null) {
+      this.selectCulturalRelic(null)
+      return
+    }
     if (this.drawing) {
       this.cancelDrawing()
       return
@@ -260,17 +326,40 @@ export class PlatformController {
     }
     if (this.editMode) {
       this.setEditMode(false)
-      return
     }
-    if (this.selected !== null) this.selectUnit(null)
   }
 
-  private onLeftClick(screen: Cesium.Cartesian2) {
-    if (performance.now() < this.suppressClickUntil) return
+  private onLeftClick(screen: Cesium.Cartesian2, mode: OutlineClick = "free") {
+    if (performance.now() < this.suppressClickUntil || this.enteringDistrict) return
+    if (mode === "free" && this.districtPressDragged) return
+    if (mode !== "free" && !this.currentRoofLayer?.drawing) return
+    const district = this.activeDistrict
+    if (this.currentRoofLayer) {
+      if (mode === "free" && !this.currentRoofLayer.editingOnMap) {
+        const relic = this.culturalRelics?.pick(screen)
+        this.selectCulturalRelic(relic ?? null)
+        if (relic) return
+      }
+      if (!this.currentRoofLayer.drawing && this.selected === null) {
+        const entity = this.viewer.scene.pick(screen)?.id
+        if (entity instanceof Cesium.Entity && /^unit-(label|outline)-\d+(?:-\d+)?$/.test(entity.id)) {
+          const unit = entity.properties?.unit?.getValue()
+          if (typeof unit === "number") {
+            this.selectUnit(unit)
+            return
+          }
+        }
+      }
+      let surface: Cesium.Cartesian3 | null | undefined
+      if (!this.currentRoofLayer.pick(screen, () => surface ??= this.pickSurface(screen), mode) && district) {
+        this.leaveDistrictIfOutside(screen, district, surface)
+      }
+      return
+    }
     if (this.buildingMode) {
-      const pickedId = this.viewer.scene.pick(screen)?.id
-      if (typeof pickedId === "string" && this.buildingPointById.has(pickedId)) {
-        this.toggleBuilding(pickedId)
+      const outlineId = this.pickBuildingOutlineId(screen)
+      if (outlineId !== null) {
+        this.toggleBuilding(outlineId)
         return
       }
       const hit = this.pickBuildingAt(screen)
@@ -293,11 +382,26 @@ export class PlatformController {
       this.addMeasurePoint(screen)
       return
     }
-    this.selectUnit(this.pickUnitAt(screen))
+    if (district) this.leaveDistrictIfOutside(screen, district)
+    else this.selectUnit(this.pickUnitAt(screen))
+  }
+
+  private leaveDistrictIfOutside(screen: Cesium.Cartesian2, district: UnitFeature, surface?: Cesium.Cartesian3 | null) {
+    if (this.pickUnitAt(screen, district, surface) === district.unit) return
+    this.selectUnit(null)
+    // Wait until the overview is back before accepting another map click.
+    this.suppressClickUntil = this.flightEndsAt
   }
 
   private onMouseMove(screen: Cesium.Cartesian2) {
+    if (this.districtPress && Cesium.Cartesian2.distanceSquared(this.districtPress, screen) > 25) {
+      this.districtPressDragged = true
+    }
     const canvas = this.viewer.scene.canvas
+    if (this.currentRoofLayer?.drawing) {
+      canvas.style.cursor = "crosshair"
+      return
+    }
     if (this.dragIndex !== null) {
       this.updateDrag(screen)
       canvas.style.cursor = "grabbing"
@@ -312,16 +416,14 @@ export class PlatformController {
       canvas.style.cursor = "crosshair"
       return
     }
-    if (this.buildingMode) {
-      const picked = this.viewer.scene.pick(screen)
-      canvas.style.cursor = typeof picked?.id === "string" ? "pointer" : "crosshair"
-      return
-    }
+    if (this.buildingMode) return
     const picked = this.viewer.scene.pick(screen)
     canvas.style.cursor = picked?.id instanceof Cesium.Entity ? "pointer" : "default"
   }
 
   private onLeftDown(screen: Cesium.Cartesian2) {
+    this.districtPress = this.selected === null ? undefined : Cesium.Cartesian2.clone(screen)
+    this.districtPressDragged = false
     if (!this.editMode || this.drawing || this.editTool !== "drag") return
     const vertex = this.nearestVertex(screen)
     if (vertex === null) return
@@ -332,6 +434,7 @@ export class PlatformController {
   }
 
   private onLeftUp() {
+    this.districtPress = undefined
     if (this.dragIndex === null) return
     this.dragIndex = null
     this.viewer.scene.screenSpaceCameraController.enableRotate = true
@@ -349,15 +452,17 @@ export class PlatformController {
   async init() {
     this.flyCity(0)
     try {
-      this.units = loadStoredUnits() ?? (await loadUnits(UNITS_URL))
+      this.districtBase = await loadUnits(UNITS_URL)
     } catch (err) {
       console.error("单元数据加载失败", err)
       this.cb.onTilesetStatus("error")
       return
     }
     if (this.destroyed) return
+    this.units = unitsWithDistrictEdits(this.districtBase, this.districtEdits)
     this.cb.onUnitsLoaded(this.snapshotUnits())
     this.addUnitEntities()
+    if (this.currentRoofLayer) this.applyUnitStyles()
     void this.loadBuildingData()
     await this.tryLoadTileset()
   }
@@ -367,8 +472,7 @@ export class PlatformController {
       const buildings = await loadBuildings(BUILDINGS_URL)
       if (this.destroyed) return
       this.buildings = buildings
-      this.createBuildingPoints()
-      if (this.tileset) this.scheduleHeightSync(300)
+      if (this.buildingMode) this.createBuildingOutlines()
       this.cb.onBuildingsLoaded(buildings)
     } catch (err) {
       console.error("建筑基底数据加载失败", err)
@@ -380,14 +484,42 @@ export class PlatformController {
     for (const u of this.units) this.createUnitEntities(u)
   }
 
+  getDistrictBaseUnits(): UnitFeature[] {
+    return this.districtBase
+  }
+
+  setMergedBuildingDistricts(edits: DistrictEdits = {}) {
+    if (this.destroyed) return
+    const previous = this.districtEdits
+    this.districtEdits = edits
+    const changed = this.districtBase.filter(({ unit }) => previous[unit] !== edits[unit])
+    if (!changed.length) return
+    const revised = new Map(unitsWithDistrictEdits(changed, edits).map(unit => [unit.unit, unit]))
+    this.units = this.units.map(unit => revised.get(unit.unit) ?? unit)
+    for (const unit of revised.values()) {
+      this.removeUnitEntities(unit.unit)
+      this.createUnitEntities(unit)
+    }
+    if (this.selected !== null && revised.has(this.selected)) {
+      this.applyClip()
+      if (!this.currentRoofLayer) this.renderSelectedUnitOutline(revised.get(this.selected)!)
+    }
+    this.applyUnitStyles()
+    this.updateWash()
+    this.cb.onUnitsChanged(this.snapshotUnits())
+    this.viewer.scene.requestRender()
+  }
+
   private createUnitEntities(u: UnitFeature) {
     const color = Cesium.Color.fromCssColorString(GRADE_COLOR[u.grade])
-    const positions = u.ring.map(([lon, lat]) => Cesium.Cartesian3.fromDegrees(lon, lat))
+    const parts = unitParts(u)
+    const world = (ring: UnitFeature["ring"]) => ring.map(([lon,lat]) => Cesium.Cartesian3.fromDegrees(lon,lat))
+    const positions = world(u.ring)
     const fill = this.viewer.entities.add({
       id: `unit-fill-${u.unit}`,
       properties: { unit: u.unit },
       polygon: {
-        hierarchy: new Cesium.PolygonHierarchy(positions),
+        hierarchy: this.unitPolygonHierarchy(parts[0]),
         material: color.withAlpha(0.26),
         outline: false,
       },
@@ -406,48 +538,163 @@ export class PlatformController {
       id: `unit-label-${u.unit}`,
       properties: { unit: u.unit },
       position: Cesium.Cartesian3.fromDegrees(u.centroid[0], u.centroid[1]),
-      label: {
-        text: String(u.unit).padStart(2, "0"),
-        font: "700 13px 'Microsoft YaHei', sans-serif",
-        fillColor: Cesium.Color.fromCssColorString("#f0ead8"),
-        style: Cesium.LabelStyle.FILL,
+      billboard: {
+        image: districtBadge(u.unit, "normal"),
+        width: DISTRICT_BADGE_WIDTH,
+        height: DISTRICT_BADGE_HEIGHT,
         pixelOffset: new Cesium.Cartesian2(0, -2),
-        scaleByDistance: new Cesium.NearFarScalar(200, 1.15, 8000, 0.85),
+        scaleByDistance: new Cesium.NearFarScalar(200, 1.1, 1250, 0.72),
         disableDepthTestDistance: Number.POSITIVE_INFINITY,
       },
     })
     this.fills.set(u.unit, fill)
     this.outlines.set(u.unit, outline)
     this.labels.set(u.unit, label)
+    this.additionalUnitFills.set(u.unit, parts.slice(1).map(part => this.viewer.entities.add({
+      properties:{ unit:u.unit },
+      polygon:{ hierarchy:this.unitPolygonHierarchy(part), material:color.withAlpha(0.26), outline:false },
+    })))
+    this.additionalUnitOutlines.set(u.unit, parts.flat().slice(1).map((ring,index) => this.viewer.entities.add({
+      id:`unit-outline-${u.unit}-${index}`,
+      properties:{ unit:u.unit },
+      polyline:{ positions:world(ring), width:1.6, material:color, clampToGround:true },
+    })))
+  }
+
+  private unitPolygonHierarchy([outer,...holes]: UnitFeature["ring"][]) {
+    const world = (ring: UnitFeature["ring"]) => ring.map(([lon,lat]) => Cesium.Cartesian3.fromDegrees(lon,lat))
+    return new Cesium.PolygonHierarchy(world(outer),holes.map(ring => new Cesium.PolygonHierarchy(world(ring))))
   }
 
   /* ---------------- 建筑分割审核 ---------------- */
 
-  private createBuildingPoints() {
-    if (this.buildingPoints) {
-      this.viewer.scene.primitives.remove(this.buildingPoints)
-      this.buildingPoints = null
+  private buildingOutlineInstance(b: BuildingFeature, width: number, color: Cesium.Color) {
+    return new Cesium.GeometryInstance({
+      id: b.id,
+      geometry: new Cesium.GroundPolylineGeometry({
+        positions: b.ring.slice(0, -1).map(([lon, lat]) => Cesium.Cartesian3.fromDegrees(lon, lat)),
+        loop: true,
+        width,
+      }),
+      attributes: {
+        color: Cesium.ColorGeometryInstanceAttribute.fromColor(color),
+        show: new Cesium.ShowGeometryInstanceAttribute(true),
+      },
+    })
+  }
+
+  private createBuildingOutlines() {
+    if (this.buildingOutlines || !this.buildings.length) return
+    this.buildingOutlines = this.viewer.scene.groundPrimitives.add(new Cesium.GroundPolylinePrimitive({
+      geometryInstances: this.buildings.map((b) => this.buildingOutlineInstance(
+        b, REVIEW_LINE_WIDTH, STATUS_COLORS[this.buildingStatuses.get(b.id) ?? "pending"],
+      )),
+      appearance: new Cesium.PolylineColorAppearance(),
+      classificationType: Cesium.ClassificationType.CESIUM_3D_TILE,
+    }))
+    this.viewer.scene.groundPrimitives.lowerToBottom(this.buildingOutlines)
+    this.updateBuildingOutlineStyles()
+  }
+
+  private onBuildingPointerMove = (event: PointerEvent) => {
+    if (!this.buildingMode || this.currentRoofLayer) return
+    if (event.buttons || event.pointerType === "touch") {
+      this.clearBuildingHover()
+      return
     }
-    this.buildingPointById.clear()
-    if (!this.buildings.length) return
-    const collection = new Cesium.PointPrimitiveCollection()
-    for (const b of this.buildings) {
-      const status = this.buildingStatuses.get(b.id) ?? "pending"
-      const point = collection.add({
-        id: b.id,
-        position: Cesium.Cartesian3.fromDegrees(b.centroid[0], b.centroid[1], (this.buildingHeights.get(b.id) ?? 0) + 2),
-        color: STATUS_COLORS[status],
-        pixelSize: 8,
-        outlineColor: Cesium.Color.fromCssColorString("#0c1411").withAlpha(0.7),
-        outlineWidth: 1.5,
-        disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        scaleByDistance: new Cesium.NearFarScalar(80, 1.25, 9000, 0.55),
-      })
-      this.buildingPointById.set(b.id, point)
+    const bounds = this.viewer.scene.canvas.getBoundingClientRect()
+    const screen = this.buildingHoverPosition ?? new Cesium.Cartesian2()
+    screen.x = event.clientX - bounds.left
+    screen.y = event.clientY - bounds.top
+    this.buildingHoverPosition = screen
+    this.scheduleBuildingHover()
+  }
+
+  private scheduleBuildingHover() {
+    if (this.buildingHoverFrame || !this.buildingHoverPosition) return
+    this.buildingHoverFrame = window.requestAnimationFrame(() => {
+      this.buildingHoverFrame = 0
+      const screen = this.buildingHoverPosition
+      if (!screen || !this.buildingMode) return
+      const outlineId = this.pickBuildingOutlineId(screen)
+      const hit = outlineId
+        ? this.buildings.find(b => b.id === outlineId)
+        : this.pickBuildingAt(screen)
+      const visible = hit && (this.buildingOutlines?.show || hit.id === this.selectedBuilding)
+      this.viewer.scene.canvas.style.cursor = visible ? "pointer" : "crosshair"
+      this.setBuildingHoverOutline(visible ? hit : null)
+      if (visible) {
+        const label = this.buildingHoverLabel
+        const canvas = this.viewer.scene.canvas
+        const width = label.offsetWidth
+        const height = label.offsetHeight
+        const x = screen.x + 14 + width <= canvas.clientWidth ? screen.x + 14 : Math.max(0, screen.x - 14 - width)
+        const y = screen.y + 16 + height <= canvas.clientHeight ? screen.y + 16 : Math.max(0, screen.y - 16 - height)
+        label.style.left = `${x}px`
+        label.style.top = `${y}px`
+      }
+    })
+  }
+
+  private setBuildingHoverOutline(building: BuildingFeature | null) {
+    const id = building?.id ?? null
+    if (this.hoveredBuilding === id) return
+    const primitives = this.viewer.scene.groundPrimitives
+    if (this.buildingHoverOutline) primitives.remove(this.buildingHoverOutline)
+    if (this.buildingHoverFill) primitives.remove(this.buildingHoverFill)
+    this.buildingHoverOutline = null
+    this.buildingHoverFill = null
+    this.hoveredBuilding = id
+    this.buildingHoverLabel.hidden = !building
+    if (!building) {
+      this.buildingHoverLabel.textContent = ""
+      return
     }
-    collection.show = this.buildingMode
-    this.buildingPoints = this.viewer.scene.primitives.add(collection)
-    this.applyBuildingPointStyles()
+    const color = this.buildingFocusColor(building.id)
+    this.buildingHoverLabel.style.borderColor = color.toCssColorString()
+    const door = doorPair(building.id)
+    let caption = "门牌未匹配"
+    if (door?.paired) caption = `门牌 ${door.paired}`
+    else if (door?.numbers.length) caption = `门牌 ${door.numbers.join(" / ")}（待核）`
+    this.buildingHoverLabel.textContent = `${caption}\n建筑 ${building.code}`
+    if (id === this.selectedBuilding) return
+    const asynchronous = !this.buildingOutlines?.ready
+    if (this.selectedBuilding && !this.buildingClip) {
+      const positions = building.ring.slice(0, -1).map(([lon, lat]) => Cesium.Cartesian3.fromDegrees(lon, lat))
+      this.buildingHoverFill = primitives.add(new Cesium.GroundPrimitive({
+        geometryInstances: new Cesium.GeometryInstance({
+          geometry: Cesium.PolygonGeometry.fromPositions({ positions }),
+          attributes: {
+            color: Cesium.ColorGeometryInstanceAttribute.fromColor(color.withAlpha(0.42)),
+          },
+        }),
+        classificationType: Cesium.ClassificationType.CESIUM_3D_TILE,
+        allowPicking: false,
+        asynchronous,
+      }))
+    }
+    this.buildingHoverOutline = primitives.add(new Cesium.GroundPolylinePrimitive({
+      geometryInstances: this.buildingOutlineInstance(building, 5, color),
+      appearance: new Cesium.PolylineMaterialAppearance({
+        material: Cesium.Material.fromType("PolylineOutline", {
+          color,
+          outlineColor: REVIEW_UNIT_BOUNDARY_STROKE,
+          outlineWidth: 2,
+        }),
+      }),
+      classificationType: Cesium.ClassificationType.CESIUM_3D_TILE,
+      allowPicking: false,
+      asynchronous,
+    }))
+  }
+
+  private clearBuildingHover = () => {
+    if (!this.buildingHoverPosition && !this.buildingHoverFrame && !this.hoveredBuilding) return
+    window.cancelAnimationFrame(this.buildingHoverFrame)
+    this.buildingHoverFrame = 0
+    this.buildingHoverPosition = null
+    this.setBuildingHoverOutline(null)
+    this.viewer.scene.canvas.style.cursor = ""
   }
 
   /** 取建筑处的模型表面高度。tileset.getHeight 为毫秒级；未加载处返回 null 待重试 */
@@ -466,61 +713,97 @@ export class PlatformController {
     return 0
   }
 
-  private scheduleHeightSync(delay = 900) {
-    window.clearTimeout(this.heightSyncTimer)
-    if (this.buildingMode) this.heightSyncTimer = window.setTimeout(() => this.syncHeightBatch(), delay)
-  }
-
-  /** 分批把候选点贴到模型表面，避免一次性阻塞渲染 */
-  private syncHeightBatch() {
-    if (this.destroyed || !this.buildings.length) return
-    let i = 0
-    const step = () => {
-      if (this.destroyed || !this.buildingMode) return
-      if (!this.cameraMoving) {
-        const deadline = performance.now() + OUTLINE_FRAME_BUDGET_MS
-        for (; i < this.buildings.length && performance.now() < deadline; i++) {
-          const b = this.buildings[i]
-          const point = this.buildingPointById.get(b.id)
-          if (!point) continue
-          const h = this.buildingHeight(b)
-          point.position = Cesium.Cartesian3.fromDegrees(b.centroid[0], b.centroid[1], h + 2)
-        }
-      }
-      if (i < this.buildings.length) this.heightSyncTimer = window.setTimeout(step, 16)
+  private updateBuildingOutlineStyles() {
+    if (this.buildingOutlines) {
+      this.buildingOutlines.show = this.buildingMode && !(this.buildingClip && this.selectedBuilding !== null)
+      this.buildingOutlineStylesDirty = true
+      this.applyBuildingOutlineStyles()
     }
-    step()
   }
 
-  private applyBuildingPointStyles() {
+  private applyBuildingOutlineStyles = () => {
+    const outlines = this.buildingOutlines
+    if (!this.buildingOutlineStylesDirty || !outlines?.ready || !outlines.show) return
+    this.buildingOutlineStylesDirty = false
+    const surveyMode = this.surveyMapIds !== null
+    const dimOthers = this.selectedBuilding !== null && this.matchesSurveyFilter(this.selectedBuilding)
+    const width = [surveyMode ? 3 : REVIEW_LINE_WIDTH]
     for (const b of this.buildings) {
-      const point = this.buildingPointById.get(b.id)
-      if (!point) continue
-      const status = this.buildingStatuses.get(b.id) ?? "pending"
-      const isSelected = b.id === this.selectedBuilding
-      const dimmed = this.selectedBuilding !== null && !isSelected
-      point.color = isSelected ? GOLD : dimmed ? STATUS_COLORS[status].withAlpha(0.4) : STATUS_COLORS[status]
-      point.pixelSize = isSelected ? 13 : dimmed ? 5 : status === "rejected" ? 6 : 8
-      point.outlineColor = isSelected
-        ? Cesium.Color.WHITE
-        : Cesium.Color.fromCssColorString("#0c1411").withAlpha(0.7)
-      point.outlineWidth = isSelected ? 3 : 1.5
+      const attr = outlines.getGeometryInstanceAttributes(b.id)
+      const visible = b.id !== this.selectedBuilding && this.matchesSurveyFilter(b.id)
+      attr.show = Cesium.ShowGeometryInstanceAttribute.toValue(visible, attr.show)
+      if (!visible) continue
+      const color = surveyMode ? SURVEY_COLOR : STATUS_COLORS[this.buildingStatuses.get(b.id) ?? "pending"]
+      attr.color = Cesium.ColorGeometryInstanceAttribute.toValue(
+        dimOthers ? color.withAlpha(surveyMode ? 0.55 : 0.28) : color, attr.color,
+      )
+      attr.width = width
     }
+    this.scheduleBuildingHover()
   }
 
-  /** 建筑审核模式：显示候选中点点位并接管点击拾取 */
+  private matchesSurveyFilter(id: string) {
+    return this.surveyMapIds === null || this.surveyMapIds.has(id)
+  }
+
+  private buildingFocusColor(id: string) {
+    return this.surveyMapIds?.has(id) ? SURVEY_COLOR : GOLD
+  }
+
+  setSurveyMapBuildings(matches: BuildingFeature[] | null) {
+    const previous = this.surveyMapIds
+    if ((!matches && !previous) || !this.buildingMode) return
+    if (matches && previous?.size === matches.length && matches.every(b => previous.has(b.id))) return
+    const selected = this.selectedBuilding && this.buildings.find(b => b.id === this.selectedBuilding)
+    const previousColor = selected && this.buildingFocusColor(selected.id)
+    this.surveyMapIds = matches ? new Set(matches.map(b => b.id)) : null
+    this.clearBuildingHover()
+    if (matches && this.selectedBuilding && (!previous || !this.matchesSurveyFilter(this.selectedBuilding))) {
+      // 退出单栋预览，让整个普查筛选范围重新可见。
+      this.selectBuilding(null)
+    } else {
+      if (selected && previousColor !== this.buildingFocusColor(selected.id)) this.renderBuildingHighlight(selected)
+      this.updateBuildingOutlineStyles()
+    }
+    if (matches?.length && !this.selectedBuilding) this.flyToSurveyBuildings(matches)
+  }
+
+  private flyToSurveyBuildings(matches: BuildingFeature[]) {
+    const corners = matches.flatMap(({ bbox }) => [
+      Cesium.Cartesian3.fromDegrees(bbox.west, bbox.south),
+      Cesium.Cartesian3.fromDegrees(bbox.east, bbox.north),
+    ])
+    const sphere = Cesium.BoundingSphere.fromPoints(corners)
+    const center = Cesium.Cartographic.fromCartesian(sphere.center)
+    const lon = Cesium.Math.toDegrees(center.longitude)
+    const lat = Cesium.Math.toDegrees(center.latitude)
+    sphere.center = Cesium.Cartesian3.fromDegrees(lon, lat, this.modelHeightAt(lon, lat) ?? 0)
+    sphere.radius = Math.max(45, sphere.radius * 1.12)
+    this.beginFlight(0.85)
+    this.viewer.camera.flyToBoundingSphere(sphere, {
+      duration: 0.85,
+      offset: new Cesium.HeadingPitchRange(this.viewer.camera.heading, Cesium.Math.toRadians(-70), 0),
+    })
+  }
+
+  /** 建筑审核模式：显示贴合倾斜模型的 CAD 建筑边界。 */
   setBuildingMode(on: boolean) {
     if (this.buildingMode === on) return
     this.buildingMode = on
     if (!on) {
-      window.clearTimeout(this.heightSyncTimer)
+      this.viewer.scene.canvas.removeEventListener("pointermove", this.onBuildingPointerMove)
+      this.surveyMapIds = null
+      this.clearBuildingHover()
       this.selectedBuilding = null
       window.clearTimeout(this.viewRefineTimer)
       this.removeBuildingHighlight()
       this.cb.onBuildingSelect(null)
     }
-    if (this.buildingPoints) this.buildingPoints.show = on
-    if (on && this.tileset) this.scheduleHeightSync(200)
+    if (on) {
+      this.viewer.scene.canvas.addEventListener("pointermove", this.onBuildingPointerMove)
+      this.createBuildingOutlines()
+    }
+    this.updateBuildingOutlineStyles()
     this.applyClip()
     this.applyUnitStyles()
     this.updateWash()
@@ -528,12 +811,17 @@ export class PlatformController {
 
   setBuildingStatuses(statuses: Record<string, BuildingStatus>) {
     this.buildingStatuses = new Map(Object.entries(statuses))
-    this.applyBuildingPointStyles()
+    this.updateBuildingOutlineStyles()
   }
 
   setBuildingClip(on: boolean) {
+    if (this.buildingClip === on) return
+    this.clearBuildingHover()
     this.buildingClip = on
+    this.updateBuildingOutlineStyles()
     this.applyClip()
+    const selected = this.buildings.find((b) => b.id === this.selectedBuilding)
+    if (selected) this.flyToBuilding(selected, this.selectedViewHeight, 0.65)
   }
 
   getSelectedBuilding(): string | null {
@@ -552,55 +840,66 @@ export class PlatformController {
     const next = id !== null ? this.buildings.find((b) => b.id === id) : null
     const normalized = next ? next.id : null
     if (this.selectedBuilding === normalized) return
+    this.clearBuildingHover()
     this.selectedBuilding = normalized
     window.clearTimeout(this.viewRefineTimer)
     this.removeBuildingHighlight()
     if (next) {
       const height = this.buildingHeight(next)
       this.selectedViewHeight = height
-      const point = this.buildingPointById.get(next.id)
-      if (point) point.position = Cesium.Cartesian3.fromDegrees(next.centroid[0], next.centroid[1], height + 2)
       this.flyToBuilding(next, height)
-      this.renderBuildingHighlight(next, height)
+      this.renderBuildingHighlight(next)
       this.scheduleViewRefine(next)
     }
-    this.applyBuildingPointStyles()
+    this.updateBuildingOutlineStyles()
     this.applyClip()
     this.cb.onBuildingSelect(normalized)
   }
 
+  private pickBuildingOutlineId(screen: Cesium.Cartesian2): string | null {
+    const picked = this.viewer.scene.pick(screen, 1, 1)
+    if (typeof picked?.id === "string" &&
+      (picked.primitive === this.buildingOutlines || picked.primitive === this.buildingOutline)) {
+      return picked.id
+    }
+    return null
+  }
+
   private pickBuildingAt(screen: Cesium.Cartesian2): BuildingFeature | null {
-    const scene = this.viewer.scene
-    let cartesian: Cesium.Cartesian3 | undefined
-    try {
-      cartesian = scene.pickPosition(screen)
-    } catch {
-      cartesian = undefined
-    }
-    if (!Cesium.defined(cartesian)) {
-      cartesian = this.viewer.camera.pickEllipsoid(screen, Cesium.Ellipsoid.WGS84)
-    }
-    if (!Cesium.defined(cartesian)) return null
+    const cartesian = this.pickSurface(screen)
+    if (!cartesian) return null
     const carto = Cesium.Cartographic.fromCartesian(cartesian)
     const lon = Cesium.Math.toDegrees(carto.longitude)
     const lat = Cesium.Math.toDegrees(carto.latitude)
+    let unhighlighted: BuildingFeature | null = null
     for (const b of this.buildings) {
+      if (this.buildingClip && this.selectedBuilding && b.id !== this.selectedBuilding) continue
       const { bbox } = b
       if (lon < bbox.west || lon > bbox.east || lat < bbox.south || lat > bbox.north) continue
-      if (pointInRing(lon, lat, b.ring)) return b
+      if (!pointInRing(lon, lat, b.ring)) continue
+      // CAD 轮廓重叠时优先选中筛选高亮的建筑。
+      if (this.matchesSurveyFilter(b.id)) return b
+      unhighlighted ??= b
     }
-    return null
+    return unhighlighted
   }
 
   private flyToBuilding(b: BuildingFeature, height: number, duration = 1.3) {
     // 以模型实际表面高度取景，避免相机目标悬空导致建筑贴到画面边缘
     const positions = b.ring.map(([lon, lat]) => Cesium.Cartesian3.fromDegrees(lon, lat, height + 0.5))
     const sphere = Cesium.BoundingSphere.fromPoints(positions)
-    const range = Math.max(48, Math.min(240, sphere.radius * 3.4))
+    let range = 0
+    if (this.buildingClip) {
+      range = Math.max(48, Math.min(240, sphere.radius * 3.4))
+    } else {
+      // range = 0 让 Cesium 按画布短边容纳建筑及周边街巷。
+      sphere.radius += BUILDING_CONTEXT_MARGIN_METERS
+    }
     this.beginFlight(duration)
     this.viewer.camera.flyToBoundingSphere(sphere, {
       duration,
-      offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-52), range),
+      offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(this.buildingClip ? -52 : -62), range),
+      complete: () => this.scheduleBuildingHover(),
     })
   }
 
@@ -613,9 +912,6 @@ export class PlatformController {
       const h = this.sampleBuildingHeight(b)
       if (h !== null) {
         this.buildingHeights.set(b.id, h)
-        const point = this.buildingPointById.get(b.id)
-        if (point) point.position = Cesium.Cartesian3.fromDegrees(b.centroid[0], b.centroid[1], h + 2)
-        this.renderBuildingHighlight(b, h)
         if (Math.abs(h - this.selectedViewHeight) > 1.2) {
           this.selectedViewHeight = h
           this.flyToBuilding(b, h, 0.9)
@@ -628,11 +924,8 @@ export class PlatformController {
   }
 
   private removeBuildingHighlight() {
-    for (const e of [this.buildingOutline, this.buildingLabel]) {
-      if (e) this.viewer.entities.remove(e)
-    }
+    if (this.buildingOutline) this.viewer.scene.groundPrimitives.remove(this.buildingOutline)
     this.buildingOutline = null
-    this.buildingLabel = null
   }
 
   /** 取模型表面的实际高度；瓦片尚未加载到该处时返回 null */
@@ -747,47 +1040,16 @@ export class PlatformController {
       if (this.selected !== null) {
         this.renderSelectedUnitOutline(this.units.find((x) => x.unit === this.selected) ?? null)
       }
-      if (this.selectedBuilding) {
-        const b = this.buildings.find((x) => x.id === this.selectedBuilding)
-        if (b) this.renderBuildingHighlight(b, this.buildingHeight(b))
-      }
     }, delay)
   }
 
-  /** 选中建筑：只画金色描边，不叠加填充，保留模型原始贴图 */
-  private renderBuildingHighlight(b: BuildingFeature, height: number) {
+  private renderBuildingHighlight(b: BuildingFeature) {
     this.removeBuildingHighlight()
-    const ring = b.clipRing.length >= 4 ? b.clipRing : b.ring
-    const samples = this.sampleBoundaryPositions(ring, 1.2, 180, 0.4)
-    let result = samples.next()
-    while (!result.done) result = samples.next()
-    const positions = result.value
-    if (positions) {
-      this.buildingOutline = this.viewer.entities.add({
-        id: "building-outline",
-        polyline: {
-          positions,
-          width: new Cesium.ConstantProperty(this.outlineWidth),
-          material: GOLD,
-          depthFailMaterial: new Cesium.ColorMaterialProperty(GOLD.withAlpha(0.8)),
-          clampToGround: false,
-        },
-      })
-    }
-    this.buildingLabel = this.viewer.entities.add({
-      id: "building-label",
-      position: Cesium.Cartesian3.fromDegrees(b.centroid[0], b.centroid[1], height + 8),
-      label: {
-        text: `${b.code} · ${b.areaM2.toFixed(0)} m²`,
-        font: "600 12px 'Microsoft YaHei', sans-serif",
-        fillColor: Cesium.Color.fromCssColorString("#1a1408"),
-        showBackground: true,
-        backgroundColor: GOLD.withAlpha(0.94),
-        backgroundPadding: new Cesium.Cartesian2(7, 4),
-        pixelOffset: new Cesium.Cartesian2(0, -14),
-        disableDepthTestDistance: Number.POSITIVE_INFINITY,
-      },
-    })
+    this.buildingOutline = this.viewer.scene.groundPrimitives.add(new Cesium.GroundPolylinePrimitive({
+      geometryInstances: this.buildingOutlineInstance(b, this.outlineWidth, this.buildingFocusColor(b.id)),
+      appearance: new Cesium.PolylineColorAppearance(),
+      classificationType: Cesium.ClassificationType.CESIUM_3D_TILE,
+    }))
   }
 
   private async tryLoadTileset() {
@@ -841,14 +1103,9 @@ export class PlatformController {
       this.applyOpacity()
       this.applyClip()
       this.cb.onTilesetStatus("ready")
-      this.flyCity(1.8)
-      this.scheduleHeightSync(1500)
+      if (this.selected === null && !this.selectedBuilding && !this.surveyMapIds?.size) this.flyCity(1.8)
       if (this.selected !== null) {
         this.renderSelectedUnitOutline(this.units.find((x) => x.unit === this.selected) ?? null)
-      }
-      if (this.selectedBuilding) {
-        const b = this.buildings.find((x) => x.id === this.selectedBuilding)
-        if (b) this.renderBuildingHighlight(b, this.buildingHeight(b))
       }
     } catch (err) {
       console.error("三维模型加载失败", err)
@@ -929,18 +1186,26 @@ export class PlatformController {
     return u.ring.map(([lon, lat]) => Cesium.Cartesian3.fromDegrees(lon, lat, height))
   }
 
-  /** 裁剪范围：建筑审核优先按建筑基底裁剪，其次按选中单元；inverse 后只保留内部 */
+  private currentBuildingClip: number[][][] = []
+
+  setCurrentBuildingClip(rings: number[][][]) {
+    this.currentBuildingClip = rings
+    this.applyClip()
+  }
+
+  /** 裁剪范围优先取当前单体，其次取选中单元。 */
   private applyClip() {
     if (!this.tileset) return
     const preview =
       this.buildingMode && this.buildingClip && this.selectedBuilding !== null
         ? this.buildings.find((b) => b.id === this.selectedBuilding)
         : null
-    const unit = !preview && this.clipEnabled && this.selected !== null
+    const unit = !this.buildingMode && this.clipEnabled && this.selected !== null
       ? this.units.find((x) => x.unit === this.selected)
       : null
-    const ring = preview ? preview.clipRing : unit ? unit.ring : null
-    if (!ring) {
+    const rings = this.currentBuildingClip.length ? this.currentBuildingClip : preview
+      ? [preview.ring] : unit ? unitParts(unit).map(([outer]) => outer) : []
+    if (!rings.length) {
       if (this.clipColl) this.clipColl.enabled = false
       return
     }
@@ -949,17 +1214,17 @@ export class PlatformController {
       this.tileset.clippingPolygons = this.clipColl
     }
     this.clipColl.removeAll()
-    this.clipColl.add(
-      new Cesium.ClippingPolygon({
+    for (const ring of rings) {
+      this.clipColl.add(new Cesium.ClippingPolygon({
         positions: ring.map(([lon, lat]) => Cesium.Cartesian3.fromDegrees(lon, lat)),
-      }),
-    )
+      }))
+    }
     this.clipColl.enabled = true
   }
 
   /** 有选中单元、且没有裁剪/建筑审核时，压暗其余单元 */
   private isHighlightMode() {
-    return this.selected !== null && !this.clipEnabled && !this.buildingMode
+    return this.selected !== null && !this.clipEnabled && !this.buildingMode && !this.currentRoofLayer
   }
 
   /**
@@ -1063,6 +1328,7 @@ export class PlatformController {
     const highlight = this.isHighlightMode()
     const muted = highlight || this.buildingMode
     for (const u of this.units) {
+      const showDistrict = !!this.currentRoofLayer
       const isSel = u.unit === this.selected
       const dimmed = highlight && !isSel
       const o = this.outlines.get(u.unit)
@@ -1079,19 +1345,28 @@ export class PlatformController {
         o.polyline.clampToGround = new Cesium.ConstantProperty(spec.clamp)
         o.polyline.classificationType = new Cesium.ConstantProperty(spec.classification)
         o.polyline.arcType = new Cesium.ConstantProperty(spec.arc)
-        o.polyline.material = new Cesium.ColorMaterialProperty(
-          outlineColor.withAlpha(isSel ? 1 : this.buildingMode ? 0.4 : dimmed ? 1 : 0.95),
-        )
+        o.polyline.material = this.buildingMode || showDistrict
+          ? new Cesium.PolylineOutlineMaterialProperty({
+              color: isSel ? GOLD : REVIEW_UNIT_BOUNDARY_COLOR,
+              outlineColor: REVIEW_UNIT_BOUNDARY_STROKE,
+              outlineWidth: 2,
+            })
+          : new Cesium.ColorMaterialProperty(outlineColor.withAlpha(isSel || dimmed ? 1 : 0.95))
         o.polyline.width = new Cesium.ConstantProperty(
-          isSel ? this.outlineWidth : dimmed ? DIM_OUTLINE_WIDTH : muted ? 1.3 : 1.6,
+          showDistrict ? (isSel ? REVIEW_UNIT_BOUNDARY_WIDTH : 3) : this.buildingMode ? REVIEW_UNIT_BOUNDARY_WIDTH : isSel ? this.outlineWidth : dimmed ? DIM_OUTLINE_WIDTH : 1.6,
         )
         o.polyline.depthFailMaterial = new Cesium.ColorMaterialProperty(
           outlineColor.withAlpha(isSel ? 0.85 : 0),
         )
+        for (const extra of this.additionalUnitOutlines.get(u.unit) ?? []) {
+          extra.polyline!.material = o.polyline.material
+          extra.polyline!.width = o.polyline.width
+          extra.polyline!.classificationType = new Cesium.ConstantProperty(Cesium.ClassificationType.BOTH)
+        }
       }
       if (f) {
         // 选中单元隐藏填充；只有「体量预览」时才显示金色体量
-        f.show = !isSel || this.extruded
+        f.show = !showDistrict && (!isSel || this.extruded)
         const alpha = this.buildingMode
           ? 0.05
           : this.extruded
@@ -1107,31 +1382,15 @@ export class PlatformController {
                 : 0.26
         f.polygon!.extrudedHeight = this.extruded ? new Cesium.ConstantProperty(26) : undefined
         f.polygon!.material = new Cesium.ColorMaterialProperty(fillColor.withAlpha(alpha))
+        for (const extra of this.additionalUnitFills.get(u.unit) ?? []) {
+          extra.show = f.show
+          extra.polygon!.extrudedHeight = f.polygon!.extrudedHeight
+          extra.polygon!.material = f.polygon!.material
+        }
       }
-      if (l?.label) {
-        l.show = !this.buildingMode
-        l.label.fillColor = new Cesium.ConstantProperty(
-          Cesium.Color.fromCssColorString(isSel ? "#ffffff" : dimmed ? DIM_LABEL_FILL : "#f0ead8"),
-        )
-        l.label.outlineColor = new Cesium.ConstantProperty(Cesium.Color.fromCssColorString(DIM_LABEL_INK))
-        l.label.outlineWidth = new Cesium.ConstantProperty(dimmed ? 4 : 0)
-        l.label.style = new Cesium.ConstantProperty(
-          dimmed ? Cesium.LabelStyle.FILL_AND_OUTLINE : Cesium.LabelStyle.FILL,
-        )
-        l.label.showBackground = new Cesium.ConstantProperty(dimmed)
-        l.label.backgroundColor = new Cesium.ConstantProperty(
-          Cesium.Color.fromCssColorString(DIM_LABEL_INK).withAlpha(dimmed ? 0.84 : 0),
-        )
-        l.label.backgroundPadding = new Cesium.ConstantProperty(new Cesium.Cartesian2(7, 4))
-        l.label.font = new Cesium.ConstantProperty(
-          dimmed ? "700 16px 'Microsoft YaHei', sans-serif" : "700 13px 'Microsoft YaHei', sans-serif",
-        )
-        l.label.scaleByDistance = new Cesium.ConstantProperty(
-          dimmed
-            ? new Cesium.NearFarScalar(180, 1.25, 8000, 1.05)
-            : new Cesium.NearFarScalar(200, 1.15, 8000, 0.85),
-        )
-        l.label.disableDepthTestDistance = new Cesium.ConstantProperty(Number.POSITIVE_INFINITY)
+      if (l?.billboard) {
+        l.show = !this.buildingMode && (this.selected === null || isSel)
+        if (l.show) l.billboard.image = new Cesium.ConstantProperty(districtBadge(u.unit, isSel ? "selected" : "normal"))
       }
     }
     if (highlight) this.ensureDimOutlinePump()
@@ -1147,7 +1406,7 @@ export class PlatformController {
       this.viewer.entities.remove(this.wash)
       this.wash = null
     }
-    if (this.editMode || this.buildingMode || this.selected === null || this.clipEnabled) return
+    if (this.editMode || this.buildingMode || this.currentRoofLayer || this.selected === null || this.clipEnabled) return
     const u = this.units.find((x) => x.unit === this.selected)
     if (!u) return
     const d = 0.15
@@ -1160,7 +1419,7 @@ export class PlatformController {
     this.wash = this.viewer.entities.add({
       id: "highlight-wash",
       polygon: {
-        hierarchy: new Cesium.PolygonHierarchy(outer, [new Cesium.PolygonHierarchy(this.ringPositions(u))]),
+        hierarchy: new Cesium.PolygonHierarchy(outer,unitParts(u).map(part => this.unitPolygonHierarchy(part))),
         material: Cesium.Color.fromCssColorString(WASH_COLOR).withAlpha(WASH_ALPHA),
         outline: false,
         classificationType: Cesium.ClassificationType.BOTH,
@@ -1169,29 +1428,19 @@ export class PlatformController {
   }
 
   /** 从屏幕坐标拾取单元：优先实体，其次按地面点做多边形包含判断 */
-  private pickUnitAt(screen: Cesium.Cartesian2): number | null {
-    const scene = this.viewer.scene
-    const picked = scene.pick(screen)
-    const id = picked?.id
+  private pickUnitAt(screen: Cesium.Cartesian2, district?: UnitFeature, surface?: Cesium.Cartesian3 | null): number | null {
+    const id = this.viewer.scene.pick(screen)?.id
     if (id instanceof Cesium.Entity) {
-      const value = (id.properties as Cesium.PropertyBag | undefined)?.unit?.getValue()
-      if (typeof value === "number") return value
+      const value = id.properties?.unit?.getValue()
+      if (typeof value === "number" && (!district || district.unit === value)) return value
     }
-    let cartesian: Cesium.Cartesian3 | undefined
-    try {
-      cartesian = scene.pickPosition(screen)
-    } catch {
-      cartesian = undefined
-    }
-    if (!Cesium.defined(cartesian)) {
-      cartesian = this.viewer.camera.pickEllipsoid(screen, Cesium.Ellipsoid.WGS84)
-    }
-    if (!Cesium.defined(cartesian)) return null
+    const cartesian = surface === undefined ? this.pickSurface(screen) : surface
+    if (!cartesian) return null
     const carto = Cesium.Cartographic.fromCartesian(cartesian)
     const lon = Cesium.Math.toDegrees(carto.longitude)
     const lat = Cesium.Math.toDegrees(carto.latitude)
-    const hit = this.units.find((u) => pointInRing(lon, lat, u.ring))
-    return hit ? hit.unit : null
+    if (district) return pointInUnit(lon, lat, district) ? district.unit : null
+    return this.units.find(u => pointInUnit(lon, lat, u))?.unit ?? null
   }
 
   /* ---------------- 边界编辑 ---------------- */
@@ -1224,6 +1473,7 @@ export class PlatformController {
   }
 
   private refreshUnitGeometry(u: UnitFeature) {
+    if (this.districtView?.unit === u) this.districtView = undefined
     this.dimOutlineCache.delete(u.unit)
     this.dimOutlineRetry.delete(u.unit)
     const positions = this.ringPositions(u)
@@ -1640,11 +1890,7 @@ export class PlatformController {
     if (this.selected === null) return
     const unit = this.selected
     this.units = this.units.filter((u) => u.unit !== unit)
-    for (const map of [this.fills, this.outlines, this.labels]) {
-      const e = map.get(unit)
-      if (e) this.viewer.entities.remove(e)
-      map.delete(unit)
-    }
+    this.removeUnitEntities(unit)
     this.selected = null
     this.renderSelectedUnitOutline(null)
     this.applyClip()
@@ -1664,22 +1910,57 @@ export class PlatformController {
     this.dimOutlineRetry.clear()
     window.cancelAnimationFrame(this.dimPump)
     this.dimPump = 0
-    for (const e of [...this.fills.values(), ...this.outlines.values(), ...this.labels.values()]) {
+    for (const e of [...this.fills.values(), ...this.outlines.values(), ...this.labels.values(),
+      ...[...this.additionalUnitFills.values()].flat(), ...[...this.additionalUnitOutlines.values()].flat()]) {
       this.viewer.entities.remove(e)
     }
     this.fills.clear()
     this.outlines.clear()
     this.labels.clear()
+    this.additionalUnitFills.clear()
+    this.additionalUnitOutlines.clear()
     this.clearVertices()
   }
 
+  private removeUnitEntities(unit: number) {
+    this.dimOutlineCache.delete(unit)
+    this.dimOutlineRetry.delete(unit)
+    for (const map of [this.fills, this.outlines, this.labels]) {
+      const entity = map.get(unit)
+      if (entity) this.viewer.entities.remove(entity)
+      map.delete(unit)
+    }
+    for (const map of [this.additionalUnitFills, this.additionalUnitOutlines]) {
+      for (const entity of map.get(unit) ?? []) this.viewer.entities.remove(entity)
+      map.delete(unit)
+    }
+  }
+
+  private get activeDistrict() {
+    return this.selected === null ? undefined : this.units.find(unit => unit.unit === this.selected)
+  }
+
+  private get districtGroundHeight() {
+    return this.zOffset - Z_OFFSET_DEFAULT
+  }
+
+  private boundsForDistrict(unit: UnitFeature) {
+    if (this.districtView?.unit !== unit) this.districtView = { unit, bounds: districtCameraBounds(unit) }
+    return this.districtView.bounds
+  }
+
   private flyToUnit(u: UnitFeature) {
-    const sphere = Cesium.BoundingSphere.fromPoints(this.ringPositions(u))
-    const range = Math.max(190, sphere.radius * 2.2)
+    const bounds = this.boundsForDistrict(u)
+    const sphere = districtViewSphere(bounds, this.districtGroundHeight)
+    this.viewer.camera.cancelFlight()
     this.beginFlight(1.4)
+    this.enteringDistrict = true
+    const finish = () => { this.enteringDistrict = false }
     this.viewer.camera.flyToBoundingSphere(sphere, {
       duration: 1.4,
-      offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-48), range),
+      offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-48), bounds.range),
+      complete: finish,
+      cancel: finish,
     })
   }
 
@@ -1693,7 +1974,7 @@ export class PlatformController {
       this.selectedUnitOutline = null
       this.selectedOutlineUnit = unit
     }
-    if (!u || !this.tileset) return
+    if (!u || !this.tileset || this.currentRoofLayer) return
     const samples = this.sampleBoundaryPositions(u.ring, 4, 280, 0.35)
     const step = () => {
       if (this.destroyed) return
@@ -1730,8 +2011,9 @@ export class PlatformController {
   setOutlineWidth(width: number) {
     this.outlineWidth = Math.min(SELECT_OUTLINE_WIDTH_MAX, Math.max(SELECT_OUTLINE_WIDTH_MIN, width))
     this.applyUnitStyles()
-    if (this.buildingOutline?.polyline) {
-      this.buildingOutline.polyline.width = new Cesium.ConstantProperty(this.outlineWidth)
+    if (this.selectedBuilding) {
+      const building = this.buildings.find((b) => b.id === this.selectedBuilding)
+      if (building) this.renderBuildingHighlight(building)
     }
     if (this.selectedUnitOutline?.polyline) {
       this.selectedUnitOutline.polyline.width = new Cesium.ConstantProperty(this.outlineWidth)
@@ -1739,22 +2021,19 @@ export class PlatformController {
   }
 
   selectUnit(unit: number | null) {
-    // 再次点击同一单元视为取消
-    if (unit !== null && unit === this.selected) unit = null
     if (this.selected === unit) return
-    this.selected = unit
     const u = unit !== null ? this.units.find((x) => x.unit === unit) ?? null : null
-    if (unit !== null && !u) {
-      this.selected = null
-      this.renderSelectedUnitOutline(null)
-      return
-    }
+    if (unit !== null && !u) return
+    this.selected = unit
     if (u) {
       this.flyToUnit(u)
       // 等相机到位、瓦片渲染稳定后按真实模型表面重贴顶点
       window.setTimeout(() => {
         if (!this.destroyed && this.editMode && this.selected === u.unit) this.rebuildVertices()
       }, 1800)
+    } else {
+      this.districtView = undefined
+      this.flyCity()
     }
     this.renderSelectedUnitOutline(u)
     this.applyClip()
@@ -1779,6 +2058,7 @@ export class PlatformController {
 
   setZOffset(z: number) {
     this.zOffset = z
+    this.currentRoofLayer?.setOffset(z)
     this.renderSelectedUnitOutline(null)
     this.dimOutlineCache.clear()
     this.dimOutlineRetry.clear()
@@ -1791,14 +2071,6 @@ export class PlatformController {
     this.buildingHeights.clear()
     const u = this.selected !== null ? this.units.find((x) => x.unit === this.selected) ?? null : null
     this.renderSelectedUnitOutline(u)
-    if (this.selectedBuilding) {
-      const b = this.buildings.find((x) => x.id === this.selectedBuilding)
-      if (b) {
-        this.selectedViewHeight = this.buildingHeight(b)
-        this.renderBuildingHighlight(b, this.selectedViewHeight)
-      }
-    }
-    if (this.buildings.length) this.scheduleHeightSync(500)
     this.applyUnitStyles()
   }
 
@@ -2046,13 +2318,31 @@ export class PlatformController {
   }
 
   flyToView(view: CameraView, duration = 1.4) {
-    const minPitch = Cesium.Math.toRadians(CAMERA_MIN_PITCH_DEG)
+    const district = this.activeDistrict
+    if (!view || ![view.lon, view.lat, view.height, view.heading, view.pitch, view.roll].every(Number.isFinite)) {
+      if (!district) this.flyCity(duration)
+      return
+    }
+    const destination = Cesium.Cartesian3.fromDegrees(view.lon, view.lat, view.height)
+    if (!withinCityView(destination)) {
+      if (!district) this.flyCity(duration)
+      return
+    }
+    const pitch = Math.min(view.pitch, Cesium.Math.toRadians(district ? DISTRICT_PITCH_LIMIT : CAMERA_MIN_PITCH_DEG))
+    if (district) {
+      const enu = Cesium.Transforms.eastNorthUpToFixedFrame(destination)
+      const localDirection = new Cesium.Cartesian3(
+        Math.sin(view.heading) * Math.cos(pitch), Math.cos(view.heading) * Math.cos(pitch), Math.sin(pitch),
+      )
+      const direction = Cesium.Matrix4.multiplyByPointAsVector(enu, localDirection, localDirection)
+      if (constrainDistrictPosition(destination, direction, this.boundsForDistrict(district), this.districtGroundHeight)) return
+    }
     this.beginFlight(duration)
     this.viewer.camera.flyTo({
-      destination: Cesium.Cartesian3.fromDegrees(view.lon, view.lat, view.height),
+      destination,
       orientation: {
         heading: view.heading,
-        pitch: Math.min(view.pitch, minPitch),
+        pitch,
         roll: view.roll,
       },
       duration,
@@ -2065,24 +2355,48 @@ export class PlatformController {
 
   private onCameraMoveStart = () => {
     this.cameraMoving = true
+    if (this.buildingHoverPosition) {
+      this.setBuildingHoverOutline(null)
+      this.viewer.scene.canvas.style.cursor = "crosshair"
+    }
     if (this.tileset) this.tileset.maximumScreenSpaceError = MOVING_TILESET_SSE
   }
 
   private onCameraMoveEnd = () => {
     this.cameraMoving = false
     if (this.tileset) this.tileset.maximumScreenSpaceError = TILESET_MAX_SSE
+    this.scheduleBuildingHover()
   }
 
-  /** 用户操作结束后把俯角限制在最低值，避免接近水平视角造成远景纹理拉伸 */
-  private clampCameraPitch = () => {
-    if (this.destroyed || this.clamping || performance.now() < this.flightEndsAt) return
+  /** 在 Cesium 处理手势与惯性后、地图绘制前约束相机。 */
+  private constrainCamera = () => {
+    if (this.destroyed) return
     const cam = this.viewer.camera
-    const minPitch = Cesium.Math.toRadians(CAMERA_MIN_PITCH_DEG)
-    if (cam.pitch > minPitch) {
-      this.clamping = true
-      cam.setView({ orientation: { heading: cam.heading, pitch: minPitch, roll: cam.roll } })
-      this.clamping = false
+    const district = this.activeDistrict
+    const pitchLimit = Cesium.Math.toRadians(district ? DISTRICT_PITCH_LIMIT : CAMERA_MIN_PITCH_DEG)
+    if ((district ? !this.enteringDistrict : performance.now() >= this.flightEndsAt) && cam.pitch > pitchLimit) {
+      cam.setView({ orientation: { heading: cam.heading, pitch: pitchLimit, roll: cam.roll } })
     }
+    const position = cam.positionWC
+    let destination: Cesium.Cartesian3 | undefined
+    if (district && !this.enteringDistrict) {
+      destination = constrainDistrictPosition(position, cam.directionWC, this.boundsForDistrict(district), this.districtGroundHeight)
+    } else if (!withinCityView(position)) {
+      const last = this.lastCityPosition
+      if (!last) {
+        this.flyCity(0)
+        return
+      }
+      const hit = Cesium.IntersectionTests.lineSegmentSphere(last, position, CITY_CAMERA_BOUNDS)
+      const travel = Cesium.Cartesian3.distance(last, position)
+      // 略留数值余量，连续滚轮和惯性在边界处保持同一视角。
+      const fraction = hit ? Math.max(0, hit.stop - 0.01) / travel : 0
+      destination = Cesium.Cartesian3.lerp(last, position, fraction, new Cesium.Cartesian3())
+    }
+    if (destination) {
+      cam.setView({ destination, orientation: { direction: cam.directionWC, up: cam.upWC } })
+    }
+    this.lastCityPosition = Cesium.Cartesian3.clone(cam.positionWC, this.lastCityPosition)
   }
 
   /** 拉近后隐藏卫星球面，防止底图浮到模型上方；拉远时恢复 */
@@ -2101,23 +2415,207 @@ export class PlatformController {
     if (hide) scene.backgroundColor = Cesium.Color.fromCssColorString("#0e2a30")
   }
 
+  openCurrentRoofs(onPick: (id: string) => void, onCourtyard: (ref: CourtyardRef | null) => void,
+    onDoorPick: (id: string, number: string) => void, onDoorAction: (action: DoorAction) => void) {
+    this.currentRoofLayer?.destroy()
+    this.currentRoofLayer = new CurrentRoofLayer(this.viewer, onPick, onCourtyard, onDoorPick, onDoorAction, this.zOffset)
+    this.renderSelectedUnitOutline(null)
+    this.updateWash()
+    this.applyUnitStyles()
+    return this.currentRoofLayer
+  }
+
+  closeCurrentRoofs(layer: CurrentRoofLayer) {
+    if (this.currentRoofLayer !== layer) return
+    layer.destroy()
+    this.currentRoofLayer = null
+    this.renderSelectedUnitOutline(this.units.find(unit => unit.unit === this.selected) ?? null)
+    this.updateWash()
+    this.applyUnitStyles()
+  }
+
+  focusCurrentRoof(id: string) {
+    this.focusCurrentRoofs([id])
+  }
+
+  focusCurrentRoofs(ids: readonly string[]) {
+    this.currentRoofLayer?.focus(ids)
+  }
+
+  showCulturalRelics(show: boolean, boundaries: boolean) {
+    if (this.destroyed) return
+    if (show) this.culturalRelics ??= new CulturalRelicLayer(this.viewer, () => this.zOffset)
+    this.culturalRelics?.show(show, boundaries)
+    if (!show) this.selectCulturalRelic(null)
+  }
+
+  selectCulturalRelic(name: string | null) {
+    if (this.selectedCulturalRelic === name) return
+    this.selectedCulturalRelic = name
+    this.cb.onCulturalRelicSelect(name)
+  }
+
+  focusCulturalRelic(name: string) {
+    if (this.destroyed) return false
+    const district = this.activeDistrict
+    const site = culturalRelicLocationsByName.get(name)
+    if (district && (!site || !pointInUnit(site.position[0], site.position[1], district))) return false
+    const focused = this.culturalRelics?.focus(name) ?? false
+    if (focused) this.selectCulturalRelic(name)
+    return focused
+  }
+
+  showBuildingVision(overlays: BuildingVisionOverlay[], active: number | null, onPick?: (id: number | null) => void) {
+    this.currentRoofLayer?.showVision(overlays, active, onPick)
+  }
+
+  frameBuildingVision() {
+    this.currentRoofLayer?.frameForDrawing([])
+  }
+
+  captureBuildingReview(buildings: CurrentBuilding[]) {
+    if (this.destroyed || !this.tileset?.show) throw new Error("请等实景模型加载并显示后再识别。")
+    const scene = this.viewer.scene
+    const source = scene.canvas
+    const width = source.clientWidth, height = source.clientHeight
+    if (!source.width || !source.height || !width || !height) throw new Error("当前地图视图不可用。")
+    const scale = Math.min(1, 1400 / Math.max(source.width, source.height))
+    const image = document.createElement("canvas")
+    image.width = Math.max(1, Math.round(source.width * scale))
+    image.height = Math.max(1, Math.round(source.height * scale))
+    const context = image.getContext("2d")
+    if (!context) throw new Error("无法创建地图截图。")
+    scene.requestRender()
+    scene.render(this.viewer.clock.currentTime)
+    context.drawImage(source, 0, 0, image.width, image.height)
+    const labels = this.currentRoofLayer?.visionLabels() ?? []
+    const scaleX = image.width / width, scaleY = image.height / height
+    const font = Math.max(12, Math.round(image.width / 87))
+    context.font = `bold ${font}px sans-serif`
+    context.textAlign = "center"
+    context.textBaseline = "middle"
+    labels.forEach(({ screen }, index) => {
+      const text = String(index+1), x = screen.x*scaleX, y = screen.y*scaleY
+      const box = context.measureText(text).width + 8
+      context.fillStyle = "#17262c"
+      context.fillRect(x-box/2,y-font/2-3,box,font+6)
+      context.fillStyle = "#fff"
+      context.fillText(text,x,y)
+    })
+    const camera = scene.camera
+    const view = Cesium.Matrix4.clone(camera.viewMatrix)
+    const projection = Cesium.Matrix4.clone(camera.frustum.projectionMatrix)
+    const offset = this.zOffset
+    const screenPoint = ([x,y]: [number, number]) => new Cesium.Cartesian2(x*width/1000, y*height/1000)
+    const mapPoint = (world: Cesium.Cartesian3): MapPoint => {
+      const point = Cesium.Cartographic.fromCartesian(world)
+      return [Cesium.Math.toDegrees(point.longitude), Cesium.Math.toDegrees(point.latitude), point.height-offset]
+    }
+    function heightAt([x,y,z]: MapPoint) {
+      const pixel = scene.cartesianToCanvasCoordinates(Cesium.Cartesian3.fromDegrees(x,y,z+offset))
+      if (!pixel || pixel.x < 0 || pixel.x >= width || pixel.y < 0 || pixel.y >= height) return undefined
+      const picked = scene.pickPosition(pixel)
+      if (!picked) return undefined
+      const [lon,lat,level] = mapPoint(picked)
+      const error = Math.hypot((lon-x)*111320*Math.cos(y*Math.PI/180),(lat-y)*111132.92)
+      return error <= 1.25 ? level : undefined
+    }
+    function targetRings(building: CurrentBuilding) {
+      return polygons(building.geometry).map(polygon => polygon.map(ring => ring.map(([x,y]): MapPoint =>
+        [x,y,building.properties.display_height_m])))
+    }
+    function containsPoint(building: CurrentBuilding, screen: Cesium.Cartesian2) {
+      return targetRings(building).some(polygon => {
+        const paths = polygon.map(ring => ring.map(([x,y,z]): [number, number] | null => {
+          const p = scene.cartesianToCanvasCoordinates(Cesium.Cartesian3.fromDegrees(x,y,z+offset))
+          return p ? [p.x,p.y] : null
+        }))
+        const contains = (path: ([number, number] | null)[]) =>
+          path.every(p => p !== null) && pointInRing(screen.x,screen.y,path)
+        return contains(paths[0]) && !paths.slice(1).some(contains)
+      })
+    }
+    const project = (suggestions: VisionSuggestion[]): MapVisionSuggestion[] => {
+      if (this.destroyed || this.zOffset !== offset || source.clientWidth !== width || source.clientHeight !== height ||
+          !Cesium.Matrix4.equalsEpsilon(view,camera.viewMatrix,1e-7) ||
+          !Cesium.Matrix4.equalsEpsilon(projection,camera.frustum.projectionMatrix,1e-7)) {
+        throw new Error("识别期间视图已变化，请在目标位置重新识别。")
+      }
+      return suggestions.map((suggestion, index) => {
+        const id = index+1
+        const { action, anchor, ring } = suggestion
+        if (!anchor) return { id, suggestion }
+        const pixel = screenPoint(anchor)
+        const candidate = labels[(suggestion.target ?? 0)-1]?.building
+        const target = candidate && containsPoint(candidate,pixel) ? candidate : undefined
+        const surface = scene.pickPositionSupported ? scene.pickPosition(pixel) : undefined
+        const position = surface ? mapPoint(surface) : target ? targetRings(target)[0][0][0] : undefined
+        if (!position) return { id, suggestion }
+        const needsReview = (reviewReason?: string): MapVisionSuggestion => ({
+          id, suggestion, reviewReason, overlay: { id, action: "uncertain", anchor: position, rings: [] },
+        })
+        if (action === "remove" && target) {
+          if (!hasDuplicateFootprint(target,buildings)) {
+            return needsReview("现有图层没有对应的重复轮廓，需核实现场后手动移除。")
+          }
+          const rings = targetRings(target).flat()
+          return { id, suggestion, target, overlay: { id, action, anchor: position, rings } }
+        }
+        if ((action === "add" || action === "redraw") && ring && surface &&
+            camera.pitch <= Cesium.Math.toRadians(-82) && pointInRing(anchor[0],anchor[1], [...ring,ring[0]])) {
+          const normal = Cesium.Ellipsoid.WGS84.geodeticSurfaceNormal(surface)
+          const plane = Cesium.Plane.fromPointNormal(surface,normal)
+          const points = ring.map(point => {
+            const ray = camera.getPickRay(screenPoint(point))
+            const world = ray && Cesium.IntersectionTests.rayPlane(ray,plane)
+            return world ? mapPoint(world) : null
+          })
+          if (points.every(point => point !== null)) {
+            try {
+              const outline = finishOutline([points.map(point => ({ point }))])
+              if (outline.area_m2 < 2) return needsReview("候选轮廓过小，需放大核实。")
+              if (action === "redraw" && !target) return needsReview("无法定位需要替换的原轮廓。")
+              if (overlapBlocksEdit(outline.geometry,buildings, action === "redraw" ? target?.properties.id : undefined)) {
+                return needsReview("候选范围与其他现有轮廓重叠，需核实是否重复或跨栋。")
+              }
+              if (!hasModelEdges(points,position[2],heightAt)) {
+                return needsReview("候选边线两侧缺少连续高差，需核实是否为露台、路面或屋面的一部分。")
+              }
+              return { id, suggestion, target: action === "redraw" ? target : undefined, outline,
+                overlay: { id, action, anchor: position, rings: [[...points,points[0]]] } }
+            } catch {
+              return needsReview("无法校核候选折点，请查看模型或手动绘制。")
+            }
+          }
+        }
+        if (action === "add" || action === "redraw") {
+          return needsReview("候选折点无法与当前俯视图对齐，请放大或切到俯视后核实。")
+        }
+        return needsReview()
+      })
+    }
+    return { image: image.toDataURL("image/jpeg", 0.87), labelCount: labels.length, project }
+  }
+
   destroy() {
+    this.currentRoofLayer?.destroy()
+    this.currentRoofLayer = null
     this.destroyed = true
-    window.clearTimeout(this.heightSyncTimer)
     window.clearTimeout(this.viewRefineTimer)
     window.clearTimeout(this.outlineRefreshTimer)
     window.cancelAnimationFrame(this.dimPump)
     window.cancelAnimationFrame(this.selectedOutlineFrame)
+    this.viewer.scene.canvas.removeEventListener("pointerleave", this.clearBuildingHover)
+    this.viewer.scene.canvas.removeEventListener("pointermove", this.onBuildingPointerMove)
+    this.clearBuildingHover()
+    this.buildingHoverLabel.remove()
     this.viewer.camera.moveStart.removeEventListener(this.onCameraMoveStart)
     this.viewer.camera.moveEnd.removeEventListener(this.onCameraMoveEnd)
     window.removeEventListener("keydown", this.onKeyDown)
-    this.viewer.scene.preRender.removeEventListener(this.clampCameraPitch)
+    this.viewer.scene.postUpdate.removeEventListener(this.constrainCamera)
     this.viewer.scene.preRender.removeEventListener(this.updateGlobeVisibility)
+    this.viewer.scene.postRender.removeEventListener(this.applyBuildingOutlineStyles)
     this.handler.destroy()
-    if (this.buildingPoints) {
-      this.viewer.scene.primitives.remove(this.buildingPoints)
-      this.buildingPoints = null
-    }
     this.viewer.destroy()
   }
 }

@@ -15,3 +15,40 @@ platform/dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# 本地密钥（DeepSeek 辅助识别等服务端 key）
+platform/.env*.local
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 运行期二进制资料：普查照片、档案 PDF、文物图纸（由 platform/scripts 从原始表重新生成）
+platform/public/data/survey-images/
+platform/public/data/historic-archives/
+platform/public/data/cultural-relics/
+
+# 根目录原始素材：图纸、汇报稿、压缩包，体积大且非代码
+/*.dwg
+/*.dwl
+/*.dwl2
+/*.zip
+/*.rar
+/*.pptx
+/*.doc
+/*.pdf
+/*.html
+/CAD/
+/outputs/
+/汇报成果/
+/参考资料/
+/普查表统计/
+/单元边界/
+/铜山古城/
+/铜山古镇普查表/
+/铜山古镇普查表（补）/
+/调研普查表word文档合集/
+/崔150/
+/350626+漳州市东山县+铜陵镇保护规划保护区划图.gdb/
+/350626+漳州市东山县+铜陵镇保护规划保护区划图.gdb.rar
+/.workbuddy/

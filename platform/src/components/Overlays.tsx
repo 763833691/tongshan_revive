@@ -220,7 +220,7 @@ export function DisplaySettings({
               className="w-full accent-[#e8b74a]"
               aria-label="选中描边宽度"
             />
-            <p className="text-[10px] text-sand/35 leading-relaxed">选中单元/建筑只加金色描边，不覆盖模型贴图。</p>
+            <p className="text-[10px] text-sand/35 leading-relaxed">线宽同时用于选中的单元和建筑。</p>
           </div>
         </div>
       )}

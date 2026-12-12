@@ -6,7 +6,7 @@ import geopandas as gpd
 import pandas as pd
 from shapely.geometry import Polygon, box
 
-ROOT = Path(r"E:\BaiduSyncdisk\研究生参与项目资料\26-1120铜山古城数字平台")
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "单元边界" / "GIS交付"
 TILESET = Path(r"H:\tongshan-3dtiles-opt\tileset.blocks.json")
 UNITS_4548 = ROOT / "单元边界" / "units_编号_epsg4548.geojson"

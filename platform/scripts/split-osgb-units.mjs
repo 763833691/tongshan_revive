@@ -5,9 +5,10 @@
 import fs from 'fs'
 import path from 'path'
 import crypto from 'crypto'
+import { fileURLToPath } from 'node:url'
 import { parseOsgb, osgbUnits } from './osgb-reader.js'
 
-const ROOT = 'E:/BaiduSyncdisk/研究生参与项目资料/26-1120铜山古城数字平台/terra_osgbs'
+const ROOT = fileURLToPath(new URL('../../terra_osgbs', import.meta.url))
 const OUT = 'H:/铜山古城_分区模型'
 const UNITS_JSON = new URL('./units-local.json', import.meta.url)
 const CELL = 1

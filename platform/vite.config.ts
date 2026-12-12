@@ -1,7 +1,8 @@
 import fs from "node:fs"
 import path from "path"
 import react from "@vitejs/plugin-react"
-import { defineConfig, type ViteDevServer } from "vite"
+import { defineConfig, loadEnv, type ViteDevServer } from "vite"
+import { buildingVision } from "./scripts/building-vision"
 import { inspectAttr } from 'kimi-plugin-inspect-react'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 
@@ -28,11 +29,12 @@ function serveOptimizedTiles() {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, mode }) => ({
   base: './',
   // 磁盘紧张/CI 无瓦片时：SKIP_PUBLIC=1 npm run build，随后手动拷贝 public/data
   publicDir: process.env.SKIP_PUBLIC === '1' ? false : 'public',
   plugins: [
+    buildingVision(loadEnv(mode, __dirname, "TONGSHAN_DEEPSEEK_").TONGSHAN_DEEPSEEK_API_KEY),
     serveOptimizedTiles(),
     inspectAttr(),
     react(),

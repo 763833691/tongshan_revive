@@ -9,12 +9,10 @@ interface Props {
   baseLayer: BaseLayerKind
   onBaseLayer: (k: BaseLayerKind) => void
   onHome: () => void
-  editMode: boolean
-  onEditMode: (b: boolean) => void
   selected: number | null
   onClear: () => void
-  buildingMode: boolean
-  onBuildingMode: (b: boolean) => void
+  currentMode: boolean
+  onCurrentMode: () => void
 }
 
 function SegBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -69,29 +67,10 @@ export function TopBar(p: Props) {
         体量预览
       </button>
 
-      <button
-        onClick={() => p.onEditMode(!p.editMode)}
-        className={`h-8 px-3 text-xs rounded-lg border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-          p.editMode
-            ? "bg-cinnabar border-cinnabar text-paper"
-            : "border-ink-700 text-sand/80 hover:text-paper"
-        }`}
-      >
-        编辑边界
+      <button type="button" aria-pressed={p.currentMode} onClick={p.onCurrentMode}
+        className={`h-8 px-3 text-xs rounded-lg border whitespace-nowrap cursor-pointer ${p.currentMode ? "border-cyan-300/60 text-cyan-200 bg-ink-700" : "border-ink-700 text-sand/80 hover:text-paper"}`}>
+        单体建筑
       </button>
-
-      <button
-        onClick={() => p.onBuildingMode(!p.buildingMode)}
-        className={`h-8 px-3 text-xs rounded-lg border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-          p.buildingMode
-            ? "bg-ink-700 border-[#5fbf8a]/60 text-[#5fbf8a]"
-            : "border-ink-700 text-sand/80 hover:text-paper"
-        }`}
-        title="按 CAD 建筑基底逐栋分割模型并审核"
-      >
-        建筑审核
-      </button>
-
       <button
         onClick={p.onHome}
         className="h-8 px-3 text-xs rounded-lg border border-ink-700 text-sand/80 hover:text-paper transition-colors duration-150 cursor-pointer whitespace-nowrap"

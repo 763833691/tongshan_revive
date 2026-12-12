@@ -105,7 +105,7 @@ export function UnitPanel({ units, selected, onSelect, onClear, loaded }: Props)
                 <button
                   onClick={onClear}
                   aria-label="取消选择"
-                  title="取消选择（Esc）"
+                  title="取消选择"
                   className="w-6 h-6 shrink-0 rounded-md border border-ink-600 text-sand/70 hover:text-paper hover:border-cinnabar/60 transition-colors cursor-pointer leading-none"
                 >
                   ×

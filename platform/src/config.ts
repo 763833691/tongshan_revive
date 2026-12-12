@@ -9,7 +9,7 @@ export const TILESET_PATH =
   (import.meta.env.VITE_TILESET_PATH as string | undefined) ?? "./3dtiles/tongshan-opt/tileset.json"
 
 // 单元边界数据
-export const UNITS_URL = "./data/units.geojson"
+export const UNITS_URL = "./data/units-optimized.geojson"
 
 // 建筑基底数据（由 CAD 闭合多段线提取，见 _work/cad_buildings/extract_buildings.py）
 export const BUILDINGS_URL = "./data/buildings.geojson"
@@ -19,6 +19,9 @@ export const HOME_CENTER = { lon: 117.529519, lat: 23.737031 }
 
 // 初始相机高度（米）
 export const HOME_HEIGHT = 620
+
+// 以古城中心为球心限制相机活动范围（米），覆盖全城及近岸。
+export const CITY_CAMERA_RADIUS = 1500
 
 // 模型整体高程偏移（米）：实测模型地表位于椭球面以下约 30 m，
 // 抬升 +30 m 后建筑坐落于 OSM 底图平面，单元色块回到地面（不再罩住屋顶）。
@@ -78,7 +81,7 @@ export const SELECT_OUTLINE_WIDTH_MAX = 10
 export const MEASURE_DISTANCE_COLOR = "#ffb04a"
 export const MEASURE_AREA_COLOR = "#63c5da"
 
-// 建筑分割审核：每栋建筑候选的审核状态与配色（点位、徽标共用）
+// 建筑分割审核：每栋建筑候选的审核状态与配色（边界、徽标共用）
 export type BuildingStatus = "pending" | "confirmed" | "rejected"
 
 export const BUILDING_STATUS_META: Record<BuildingStatus, { label: string; color: string }> = {
@@ -87,5 +90,6 @@ export const BUILDING_STATUS_META: Record<BuildingStatus, { label: string; color
   rejected: { label: "已剔除", color: "#8f959b" },
 }
 
-// 建筑审核默认只渲染候选点；关闭裁剪后可直接观察模型整体。
-export const BUILDING_CLIP_DEFAULT = true
+// 人工复核默认连同街巷一起显示。切换到「仅看本栋」才按 CAD 边界裁剪。
+export const BUILDING_CLIP_DEFAULT = false
+export const SURVEY_OUTLINE_COLOR = "#30f2ce"

@@ -6,6 +6,7 @@ export interface UnitFeature {
   grade: 1 | 2 | 3
   /** [lon, lat] 闭合环（末点=首点） */
   ring: [number, number][]
+  parts?: [number, number][][][]
   centroid: [number, number]
   /** 周长（米），由经纬度环按球面距离累计 */
   perimeterM: number
@@ -14,7 +15,7 @@ export interface UnitFeature {
 
 interface GeoJsonFeature {
   properties: { unit: number; name: string; area_ha: number; grade: 1 | 2 | 3 }
-  geometry: { coordinates: number[][][] }
+  geometry: { type?: "Polygon"; coordinates: number[][][] } | { type: "MultiPolygon"; coordinates: number[][][][] }
 }
 
 export interface UnitGeoJson {
@@ -23,16 +24,32 @@ export interface UnitGeoJson {
 }
 
 export const UNITS_STORAGE_KEY = "tongshan.units.v1"
+export const unitParts = (unit: UnitFeature) => unit.parts ?? [[unit.ring]]
+export function pointInUnit(lon: number, lat: number, unit: UnitFeature) {
+  return unitParts(unit).some(([outer,...holes]) => pointInRing(lon,lat,outer) && !holes.some(ring => pointInRing(lon,lat,ring)))
+}
 
 export function unitsFromGeoJson(gj: UnitGeoJson): UnitFeature[] {
   return gj.features.map((f) => {
-    const ring = normalizeRing(f.geometry.coordinates[0] as [number, number][])
+    const polygons = f.geometry.type === "MultiPolygon" ? f.geometry.coordinates : [f.geometry.coordinates]
+    const parts = polygons.map(rings => rings.map(ring => normalizeRing(ring as [number, number][])))
+      .sort((a,b) => ringAreaHa(b[0])-ringAreaHa(a[0]))
+    const ring = parts[0][0]
+    const main = computeUnitMetrics(ring)
+    const bounds = parts.map(([outer]) => computeUnitMetrics(outer).bbox)
     return {
       unit: f.properties.unit,
       name: f.properties.name,
       grade: f.properties.grade,
       ring,
-      ...computeUnitMetrics(ring),
+      parts: parts.length > 1 || parts[0].length > 1 ? parts : undefined,
+      ...main,
+      areaHa: parts.reduce((sum,[outer,...holes]) => sum+ringAreaHa(outer)-holes.reduce((area,hole) => area+ringAreaHa(hole),0),0),
+      perimeterM: parts.flat().reduce((sum,loop) => sum+ringPerimeterMeters(loop),0),
+      bbox: {
+        west:Math.min(...bounds.map(b => b.west)), south:Math.min(...bounds.map(b => b.south)),
+        east:Math.max(...bounds.map(b => b.east)), north:Math.max(...bounds.map(b => b.north)),
+      },
     }
   })
 }
@@ -157,7 +174,9 @@ export function unitsToGeoJson(units: UnitFeature[]) {
         area_ha: Number(u.areaHa.toFixed(3)),
         grade: u.grade,
       },
-      geometry: { type: "Polygon", coordinates: [u.ring] },
+      geometry: unitParts(u).length === 1
+        ? { type:"Polygon", coordinates:unitParts(u)[0] }
+        : { type:"MultiPolygon", coordinates:unitParts(u) },
     })),
   }
 }

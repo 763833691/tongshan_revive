@@ -1,0 +1,168 @@
+{
+  "drawings": {
+    "relic-01.pdf": [
+      "relic-01-page-1.webp"
+    ],
+    "relic-02.pdf": [
+      "relic-02-page-1.webp"
+    ],
+    "relic-03.pdf": [
+      "relic-03-page-1.webp"
+    ],
+    "relic-04.pdf": [
+      "relic-04-page-1.webp"
+    ],
+    "relic-05.pdf": [
+      "relic-05-page-1.webp"
+    ],
+    "relic-06.pdf": [
+      "relic-06-page-1.webp"
+    ],
+    "relic-07.pdf": [
+      "relic-07-page-1.webp"
+    ],
+    "relic-08.pdf": [
+      "relic-08-page-1.webp"
+    ],
+    "relic-09.pdf": [
+      "relic-09-page-1.webp"
+    ],
+    "relic-10.pdf": [
+      "relic-10-page-1.webp"
+    ],
+    "relic-11.pdf": [
+      "relic-11-page-1.webp"
+    ],
+    "relic-12.pdf": [
+      "relic-12-page-1.webp"
+    ],
+    "relic-13.pdf": [
+      "relic-13-page-1.webp"
+    ],
+    "relic-14.pdf": [
+      "relic-14-page-1.webp"
+    ],
+    "relic-15.pdf": [
+      "relic-15-page-1.webp"
+    ],
+    "relic-16.pdf": [
+      "relic-16-page-1.webp"
+    ],
+    "relic-17.pdf": [
+      "relic-17-page-1.webp"
+    ],
+    "relic-23.pdf": [
+      "relic-23-page-1.webp"
+    ],
+    "relic-28.pdf": [
+      "relic-28-page-1.webp"
+    ],
+    "relic-30.pdf": [
+      "relic-30-page-1.webp"
+    ]
+  },
+  "images": {
+    "林氏民居": [
+      {
+        "file": "building-1AF3C8-photo.webp",
+        "kind": "photo",
+        "label": "现场／档案照片",
+        "caption": "平台普查照片 D38"
+      },
+      {
+        "file": "building-1AF3C8-roof.webp",
+        "kind": "model",
+        "label": "屋顶模型 · D38",
+        "caption": "现状体块 0431，CAD 1AF3C8"
+      },
+      {
+        "file": "building-1AF3CA-roof.webp",
+        "kind": "model",
+        "label": "屋顶模型 · D38",
+        "caption": "现状体块 0417，CAD 1AF3CA"
+      },
+      {
+        "file": "building-1AF3CB-roof.webp",
+        "kind": "model",
+        "label": "屋顶模型 · D38",
+        "caption": "现状体块 0419，CAD 1AF3CB"
+      },
+      {
+        "file": "building-1AF3CC-roof.webp",
+        "kind": "model",
+        "label": "屋顶模型 · D38",
+        "caption": "现状体块 0426，CAD 1AF3CC"
+      }
+    ],
+    "铜陵陈氏祖祠": [
+      {
+        "file": "building-1B0FBD-roof.webp",
+        "kind": "model",
+        "label": "屋顶模型 · D302-2",
+        "caption": "现状体块 2258，CAD 1B0FBD"
+      }
+    ],
+    "铜陵朱氏家庙": [
+      {
+        "file": "building-1AC7FA-photo.webp",
+        "kind": "photo",
+        "label": "现场／档案照片",
+        "caption": "平台普查照片 D350"
+      },
+      {
+        "file": "building-1AC7FA-roof.webp",
+        "kind": "model",
+        "label": "屋顶模型 · D350",
+        "caption": "现状体块 2173，CAD 1AC7FA"
+      }
+    ],
+    "蔡氏月眉厝": [
+      {
+        "file": "building-12BF4-photo.webp",
+        "kind": "photo",
+        "label": "现场／档案照片",
+        "caption": "平台普查照片 G265"
+      },
+      {
+        "file": "building-12BF4-roof.webp",
+        "kind": "model",
+        "label": "屋顶模型 · G265",
+        "caption": "现状体块 0842，CAD 12BF4"
+      }
+    ],
+    "铜陵陈氏绍庆堂": [
+      {
+        "file": "building-10A966-photo.webp",
+        "kind": "photo",
+        "label": "现场／档案照片",
+        "caption": "平台历史建筑档案 013 第9页图片，现场对应范围以档案为准"
+      },
+      {
+        "file": "building-10A966-roof.webp",
+        "kind": "model",
+        "label": "屋顶模型 · G276",
+        "caption": "现状体块 1684，CAD 10A966"
+      }
+    ],
+    "铜陵高氏民居": [
+      {
+        "file": "building-12B8E-photo.webp",
+        "kind": "photo",
+        "label": "现场／档案照片",
+        "caption": "平台历史建筑档案 017 第6页图片，现场对应范围以档案为准"
+      },
+      {
+        "file": "building-12B8E-roof.webp",
+        "kind": "model",
+        "label": "屋顶模型 · G465",
+        "caption": "现状体块 0524，CAD 12B8E"
+      },
+      {
+        "file": "building-12B91-roof.webp",
+        "kind": "model",
+        "label": "屋顶模型 · G467",
+        "caption": "现状体块 0531，CAD 12B91"
+      }
+    ]
+  }
+}

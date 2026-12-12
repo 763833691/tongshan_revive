@@ -1,0 +1,2837 @@
+[
+  {
+    "id": "001",
+    "title": "顶街345 号（朱士大夫第）",
+    "address": "顶街345 号",
+    "codes": [
+      "D345"
+    ],
+    "page": 7,
+    "infoPage": 9,
+    "status": "未见同号",
+    "note": "D345 未见同号",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于清嘉庆十九年（1814），属于清代乾隆三侍卫朱廷美、 朱时超、朱时吉故居群（当地称“下街朱氏大厝聚落”）建 筑之一，文献记载为“朱士大夫第”。",
+      "类型": "民居",
+      "历史建筑总面积": "306.33 ㎡",
+      "院落组成": "一进院落，包括门厅、天井、正房、两榉头。"
+    }
+  },
+  {
+    "id": "002",
+    "title": "顶街343 号（朱氏中堂）",
+    "address": "顶街343 号",
+    "codes": [
+      "D343"
+    ],
+    "page": 18,
+    "infoPage": 20,
+    "status": "需人工复核",
+    "note": "D343 同号多处待核（2212）；D343 同号多处待核（2189）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1AD1AD",
+        "building": "2212",
+        "unit": 3
+      },
+      {
+        "handle": "1AD181",
+        "building": "2189",
+        "unit": 3
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于清代，不早于乾隆二十六年（1761）。",
+      "类型": "民居",
+      "历史建筑总面积": "160.94m 2",
+      "院落组成": "包括倒座（下落正房）、正房（顶落正房）、前院、后院 及附属用房。"
+    }
+  },
+  {
+    "id": "003",
+    "title": "顶街342 号（朱氏护廊厝）",
+    "address": "顶街342 号",
+    "codes": [
+      "D342"
+    ],
+    "page": 30,
+    "infoPage": 32,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AC043",
+        "building": "2226",
+        "unit": 3
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于清代，不早于乾隆二十六年（1761）",
+      "类型": "民居",
+      "历史建筑总面积": "282.22m 2",
+      "院落组成": "包括二层护廊厝及其前方小深井。"
+    }
+  },
+  {
+    "id": "004",
+    "title": "顶街348 号",
+    "address": "顶街348 号",
+    "codes": [
+      "D348"
+    ],
+    "page": 39,
+    "infoPage": 41,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AD1ED",
+        "building": "2197",
+        "unit": 3
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "376.99 ㎡",
+      "院落组成": "包括下落门厅、顶落正房、后落正房、后院东西两榉头。"
+    }
+  },
+  {
+    "id": "005",
+    "title": "顶街344 号",
+    "address": "顶街344 号",
+    "codes": [
+      "D344"
+    ],
+    "page": 50,
+    "infoPage": 52,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AD199",
+        "building": "2228",
+        "unit": 3
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于1948 年。",
+      "类型": "民居",
+      "历史建筑总面积": "223.14 ㎡",
+      "院落组成": "包括正房、东西两榉头。"
+    }
+  },
+  {
+    "id": "006",
+    "title": "顶街24 号（黄氏祖祠）",
+    "address": "顶街24 号",
+    "codes": [
+      "D24"
+    ],
+    "page": 60,
+    "infoPage": 62,
+    "status": "需人工复核",
+    "note": "D24 轮廓外待核（0395）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1B1F3F",
+        "building": "0395",
+        "unit": 2
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "109.95 ㎡",
+      "院落组成": "一进院，包括院门、东西两间门房、正房。"
+    }
+  },
+  {
+    "id": "007",
+    "title": "顶街38 号（林氏民居）",
+    "address": "顶街38 号",
+    "codes": [
+      "D38"
+    ],
+    "page": 70,
+    "infoPage": 72,
+    "status": "需人工复核",
+    "note": "D38与林氏民居旧普查表同号，已有定位图关联多个轮廓，现状门牌没有唯一落栋。",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1AF3CA",
+        "building": "0417",
+        "unit": 2
+      },
+      {
+        "handle": "1AF3CB",
+        "building": "0419",
+        "unit": 2
+      },
+      {
+        "handle": "1AF3CC",
+        "building": "0426",
+        "unit": 2
+      },
+      {
+        "handle": "1AF3C8",
+        "building": "0431",
+        "unit": 2
+      }
+    ],
+    "surveyIds": [
+      "D38"
+    ],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于清道光年间（1821-1850），1990 年代曾维修。",
+      "类型": "民居",
+      "历史建筑总面积": "216.42m 2",
+      "院落组成": "两进院落民居。包括院门、下落天井、正房，顶落天井、正 房、两榉头，及两侧残段护厝。"
+    }
+  },
+  {
+    "id": "008",
+    "title": "顶街282 号（东山县图书馆）",
+    "address": "顶街282 号",
+    "codes": [
+      "D282"
+    ],
+    "page": 81,
+    "infoPage": 83,
+    "status": "未见同号",
+    "note": "D282 未见同号",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于19 世纪80 年代，原为“中山纪念堂”。",
+      "类型": "公共建筑",
+      "历史建筑总面积": "794.40 ㎡",
+      "院落组成": "为建筑单体"
+    }
+  },
+  {
+    "id": "009",
+    "title": "顶街292 号（福成楼/工商银行）",
+    "address": "顶街292 号",
+    "codes": [
+      "D292"
+    ],
+    "page": 90,
+    "infoPage": 92,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AC067",
+        "building": "2277",
+        "unit": 1
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于民国十九年（1930）前后，三十四年（1945）下落 增建为三层。",
+      "类型": "民居/商业",
+      "历史建筑总面积": "672.90 m 2",
+      "院落组成": "包括下落正房、顶落正房、回廊及天井。"
+    }
+  },
+  {
+    "id": "010",
+    "title": "顶街302-2 号（陈辉堂）",
+    "address": "顶街302-2 号",
+    "codes": [
+      "D302-2"
+    ],
+    "page": 101,
+    "infoPage": 103,
+    "status": "需人工复核",
+    "note": "D302-2 靠近边界待核（2258）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1B0FBD",
+        "building": "2258",
+        "unit": 2
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于清光绪三年（1877），2003-04 年曾维修。",
+      "类型": "民居",
+      "历史建筑总面积": "163.45m 2",
+      "院落组成": "包括倒座（下落正房）、正房（顶落正房）、前院、后院 及附属用房。"
+    }
+  },
+  {
+    "id": "011",
+    "title": "顶街387 号（刘氏祖祠）",
+    "address": "顶街387 号",
+    "codes": [
+      "D387"
+    ],
+    "page": 112,
+    "infoPage": 114,
+    "status": "需人工复核",
+    "note": "D387 轮廓外待核（1993 / 1984）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1AD121",
+        "building": "1993",
+        "unit": 3
+      },
+      {
+        "handle": "1AC7B3",
+        "building": "1984",
+        "unit": 3
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "88.89 ㎡",
+      "院落组成": "包括院门、正房、东西两榉头。"
+    }
+  },
+  {
+    "id": "012",
+    "title": "公园街268 号（蔡氏月眉厝）",
+    "address": "公园街268 号",
+    "codes": [
+      "G268"
+    ],
+    "page": 122,
+    "infoPage": 124,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "12C54",
+        "building": "0806",
+        "unit": 8
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "据称始建于明洪武二十年（1387），曾经多次维修。",
+      "类型": "民居",
+      "历史建筑总面积": "232.43m 2",
+      "院落组成": "包括正房、两榉头、天井、两护厝及正房与东护厝间耳房。"
+    }
+  },
+  {
+    "id": "013",
+    "title": "公园街276 号（陈沂清故居）",
+    "address": "公园街276 号",
+    "codes": [
+      "G276"
+    ],
+    "page": 133,
+    "infoPage": 135,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10A966",
+        "building": "1684",
+        "unit": 8
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于清道光二十五年（1845）。",
+      "类型": "民居",
+      "历史建筑总面积": "565.57m 2",
+      "院落组成": "五间张三厅串单边护大厝，两进院落，包括下落正房、顶 落正房及两榉头、后落正房及两榉头、东护厝。"
+    }
+  },
+  {
+    "id": "014",
+    "title": "公园街北门364 号（谢氏祖祠）",
+    "address": "公园街北门364 号",
+    "codes": [
+      "G364"
+    ],
+    "page": 146,
+    "infoPage": 148,
+    "status": "需人工复核",
+    "note": "G364 范围外标注；G364 轮廓外待核",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "169.52 ㎡",
+      "院落组成": "由门厅、天井、正房组成，院子西侧残存两间护厝和一角 门。"
+    }
+  },
+  {
+    "id": "015",
+    "title": "公园街蔡厝456 号（欧氏宗祠）",
+    "address": "公园街蔡厝456 号",
+    "codes": [
+      "G456"
+    ],
+    "page": 157,
+    "infoPage": 159,
+    "status": "未见同号",
+    "note": "G456 未见同号",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于清咸丰年间（1831-1861），1990 年曾维修。",
+      "类型": "民居",
+      "历史建筑总面积": "287.80m 2",
+      "院落组成": "包括正房、两榉头、庭院及东侧小花厅。"
+    }
+  },
+  {
+    "id": "016",
+    "title": "公园街272-3 号",
+    "address": "公园街272-3 号",
+    "codes": [
+      "G272-3"
+    ],
+    "page": 168,
+    "infoPage": 170,
+    "status": "需人工复核",
+    "note": "G272-3 范围外标注；G272-3 轮廓外待核（0922）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "10B07D",
+        "building": "0922",
+        "unit": 8
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "与公园街蔡厝456 号同为欧氏宗祠建筑群，今独立成户。",
+      "类型": "民居",
+      "历史建筑总面积": "152.45 ㎡",
+      "院落组成": "包括前院正房、西侧护厝、后院正房。"
+    }
+  },
+  {
+    "id": "017",
+    "title": "公园街465 并467 号（高家大厝）",
+    "address": "公园街465 号并467 号",
+    "codes": [
+      "G465",
+      "G467"
+    ],
+    "page": 177,
+    "infoPage": 179,
+    "status": "多号均可定位",
+    "note": "按门牌分别定位，院落归属及保护范围待核。",
+    "targets": [
+      {
+        "handle": "12B8E",
+        "building": "0524",
+        "unit": 8
+      },
+      {
+        "handle": "12B91",
+        "building": "0531",
+        "unit": 8
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于清光绪年间（1875-1908）。",
+      "类型": "民居",
+      "历史建筑总面积": "214.95 ㎡",
+      "院落组成": "主体由门厅、正房、前后天井、后院东西两榉头组成，东 侧有角门、天井和一单间耳房。"
+    }
+  },
+  {
+    "id": "018",
+    "title": "公园街529 号（“云圃”）",
+    "address": "公园街529 号",
+    "codes": [
+      "G529"
+    ],
+    "page": 188,
+    "infoPage": 190,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AB2AF",
+        "building": "0516",
+        "unit": 5
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "原为单层建筑，始建年代不详，民国二十五年（1936）改 建为双层。",
+      "类型": "民居",
+      "历史建筑总面积": "180.12m 2",
+      "院落组成": "包括二层正房、两榉头、天井及后院。"
+    }
+  },
+  {
+    "id": "019",
+    "title": "公园街楼仔厝460 号",
+    "address": "公园街楼仔厝460 号",
+    "codes": [
+      "G460"
+    ],
+    "page": 200,
+    "infoPage": 202,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10A9AF",
+        "building": "0542",
+        "unit": 8
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "院落组成": "包括下落正房、顶落正房、前院天井及后院。"
+    }
+  },
+  {
+    "id": "020",
+    "title": "公园街499 号",
+    "address": "公园街499 号",
+    "codes": [
+      "G499"
+    ],
+    "page": 208,
+    "infoPage": 210,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AB81C",
+        "building": "1836",
+        "unit": 5
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "院落组成": "包括两个院落。两院落各有庭院及正房。"
+    }
+  },
+  {
+    "id": "021",
+    "title": "顶街1 号",
+    "address": "顶街1 号",
+    "codes": [
+      "D1"
+    ],
+    "page": 218,
+    "infoPage": 220,
+    "status": "需人工复核",
+    "note": "D1 一块多号待核（0166）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1B1F8A",
+        "building": "0166",
+        "unit": 25
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于清末民初，格局有改动。",
+      "类型": "民居",
+      "历史建筑总面积": "91.32m 2",
+      "院落组成": "一进院落，包括正房、东榉头、天井及西侧落正房残间。"
+    }
+  },
+  {
+    "id": "022",
+    "title": "顶街3 号",
+    "address": "顶街3 号",
+    "codes": [
+      "D3"
+    ],
+    "page": 228,
+    "infoPage": 230,
+    "status": "需人工复核",
+    "note": "D3 靠近边界待核（0184）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1B0D1D",
+        "building": "0184",
+        "unit": 11
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "124.92 ㎡",
+      "院落组成": "包括前院，正房，后院，后院东西榉头。"
+    }
+  },
+  {
+    "id": "023",
+    "title": "无门牌号（顶街3 号西侧户）",
+    "address": "无门牌号（顶街3 号西侧户）",
+    "codes": [],
+    "page": 238,
+    "infoPage": 240,
+    "status": "无本户门牌",
+    "note": "顶街3号是相邻参照，需对照档案平面图确定西侧户。",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "59.18 ㎡",
+      "院落组成": "由前院、正房、二层新建建筑组成。"
+    }
+  },
+  {
+    "id": "024",
+    "title": "顶街14 号南段（许氏大厝护厝）",
+    "address": "顶街14 号南段",
+    "codes": [
+      "D14"
+    ],
+    "page": 248,
+    "infoPage": 250,
+    "status": "需人工复核",
+    "note": "D14须区分档案中的南、北两段，现图仅给一个已配对点。",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1B0F8E",
+        "building": "0352",
+        "unit": 2
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于晚清，具体年代不详。",
+      "类型": "民居",
+      "历史建筑总面积": "96.51m 2",
+      "院落组成": "包括五间护厝及前方小深井。"
+    }
+  },
+  {
+    "id": "025",
+    "title": "顶街14 号北段（许氏大厝护厝）",
+    "address": "顶街14 号北段",
+    "codes": [
+      "D14"
+    ],
+    "page": 258,
+    "infoPage": 260,
+    "status": "需人工复核",
+    "note": "D14须区分档案中的南、北两段，现图仅给一个已配对点。",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1B0F8E",
+        "building": "0352",
+        "unit": 2
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于晚清，具体年代不详。",
+      "类型": "民居",
+      "历史建筑总面积": "49.99m 2",
+      "院落组成": "包括三间护厝及前方小深井。"
+    }
+  },
+  {
+    "id": "026",
+    "title": "顶街28 号",
+    "address": "顶街28 号",
+    "codes": [
+      "D28"
+    ],
+    "page": 270,
+    "infoPage": 272,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1B1F53",
+        "building": "0402",
+        "unit": 2
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "90.94 ㎡",
+      "院落组成": "包括前院、正房、后院、东侧二层平顶楼房。"
+    }
+  },
+  {
+    "id": "027",
+    "title": "顶街29 号",
+    "address": "顶街29 号",
+    "codes": [
+      "D29"
+    ],
+    "page": 280,
+    "infoPage": 282,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1B1A8E",
+        "building": "0404",
+        "unit": 2
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "102.67m 2",
+      "院落组成": "仅存正房及正方前庭院。"
+    }
+  },
+  {
+    "id": "028",
+    "title": "顶街33 号",
+    "address": "顶街33 号",
+    "codes": [
+      "D33"
+    ],
+    "page": 290,
+    "infoPage": 292,
+    "status": "需人工复核",
+    "note": "D33现状门牌在2087，已有普查定位图主要指向2072。请比对两份档案的定位图。",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1AF5E9",
+        "building": "2087",
+        "unit": 2
+      },
+      {
+        "handle": "1B2342",
+        "building": "2072",
+        "unit": 2
+      }
+    ],
+    "surveyIds": [
+      "D33"
+    ],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于民国时期，原为一层建筑，19 世纪50 年代改建为 二层。",
+      "类型": "民居",
+      "历史建筑总面积": "128.82 ㎡",
+      "院落组成": "一进院，主要建筑为正房。"
+    }
+  },
+  {
+    "id": "029",
+    "title": "顶街七曲巷49 号",
+    "address": "顶街七曲巷49 号",
+    "codes": [
+      "D49"
+    ],
+    "page": 300,
+    "infoPage": 302,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1B1BAA",
+        "building": "0458",
+        "unit": 12
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [
+      "D49"
+    ],
+    "surveyAligned": true,
+    "fields": {
+      "沿革": "始建年代不详，在此后使用过程中无较大改动。",
+      "类型": "民居",
+      "历史建筑总面积": "156.01m 2",
+      "院落组成": "包括下落正房、下落天井、下落天井东西两侧厢房、顶落 正房，顶落天井及顶落天井东西两侧榉头。"
+    }
+  },
+  {
+    "id": "030",
+    "title": "顶街75 号",
+    "address": "顶街75 号",
+    "codes": [
+      "D75"
+    ],
+    "page": 312,
+    "infoPage": 314,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AFE12",
+        "building": "0211",
+        "unit": 25
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于19 世纪70 年代；曾于2000 年前后对院落进行整体 维修。",
+      "类型": "民居",
+      "历史建筑总面积": "93.48 ㎡",
+      "院落组成": "“三间张两榉止”式民居，主要建筑为东、西两榉头和正 房。"
+    }
+  },
+  {
+    "id": "031",
+    "title": "顶街79 号",
+    "address": "顶街79 号",
+    "codes": [
+      "D79"
+    ],
+    "page": 322,
+    "infoPage": 324,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AFE15",
+        "building": "0221",
+        "unit": 11
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "93.62m 2",
+      "院落组成": "包括正房、天井、后院，现代加建东角间、西厢房及后院 附屋。"
+    }
+  },
+  {
+    "id": "032",
+    "title": "顶街96 号",
+    "address": "顶街96 号",
+    "codes": [
+      "D96"
+    ],
+    "page": 332,
+    "infoPage": 334,
+    "status": "需人工复核",
+    "note": "D96 轮廓外待核",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "原为天主教堂，与顶街97 号共为一户，今已独立成户。现 户主于1983 年购入此院。",
+      "类型": "民居",
+      "历史建筑总面积": "62.8 ㎡",
+      "院落组成": "由前院、单间榉头、正房、后院二层楼房组成。"
+    }
+  },
+  {
+    "id": "033",
+    "title": "顶街97 号",
+    "address": "顶街97 号",
+    "codes": [
+      "D97"
+    ],
+    "page": 342,
+    "infoPage": 344,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1B1791",
+        "building": "0249",
+        "unit": 11
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "原为天主教堂，与顶街96 号共为一户，今已独立成户。",
+      "类型": "民居",
+      "历史建筑总面积": "㎡",
+      "院落组成": "由前院、正房、后院二层单间平顶建筑组成。"
+    }
+  },
+  {
+    "id": "034",
+    "title": "顶街98 号",
+    "address": "顶街98 号",
+    "codes": [
+      "D98"
+    ],
+    "page": 352,
+    "infoPage": 354,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1B176F",
+        "building": "1022",
+        "unit": 11
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "91.23m 2",
+      "院落组成": "包括正房，东榉头及后院。"
+    }
+  },
+  {
+    "id": "035",
+    "title": "顶街181 号",
+    "address": "顶街181 号",
+    "codes": [
+      "D181"
+    ],
+    "page": 362,
+    "infoPage": 364,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1B1008",
+        "building": "0269",
+        "unit": 13
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "126.00 ㎡",
+      "院落组成": "一进院，主要建筑为正房、单榉头。"
+    }
+  },
+  {
+    "id": "036",
+    "title": "顶街191 号",
+    "address": "顶街191 号",
+    "codes": [
+      "D191"
+    ],
+    "page": 372,
+    "infoPage": 374,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1ADFC0",
+        "building": "0059",
+        "unit": 13
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [
+      "D191"
+    ],
+    "surveyAligned": true,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "86.29 m 2",
+      "院落组成": "包括门房、入口廊道、正房、西榉头、天井。"
+    }
+  },
+  {
+    "id": "037",
+    "title": "顶街204 号",
+    "address": "顶街204 号",
+    "codes": [
+      "D204"
+    ],
+    "page": 382,
+    "infoPage": 384,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1B1A19",
+        "building": "0486",
+        "unit": 13
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [
+      "D204"
+    ],
+    "surveyAligned": true,
+    "fields": {
+      "沿革": "始建于1950 年代，2005 年层翻修。",
+      "类型": "民居",
+      "历史建筑总面积": "93.14m 2",
+      "院落组成": "包括正房，两榉头及天井。"
+    }
+  },
+  {
+    "id": "038",
+    "title": "顶街214-2 号",
+    "address": "顶街214-2 号",
+    "codes": [
+      "D214-2"
+    ],
+    "page": 392,
+    "infoPage": 394,
+    "status": "未见同号",
+    "note": "D214-2 未见同号",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建年代不详，正房南次间近年重新装修。",
+      "类型": "民居",
+      "历史建筑总面积": "100.97 m 2",
+      "院落组成": "包括正房、天井、后院及附屋。"
+    }
+  },
+  {
+    "id": "039",
+    "title": "顶街218 号",
+    "address": "顶街218 号",
+    "codes": [
+      "D218"
+    ],
+    "page": 402,
+    "infoPage": 404,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1ADDB6",
+        "building": "0089",
+        "unit": 18
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "115.28 ㎡",
+      "院落组成": "一进院，主要建筑为正房。"
+    }
+  },
+  {
+    "id": "040",
+    "title": "顶街219-1 号",
+    "address": "顶街219-1 号",
+    "codes": [
+      "D219-1"
+    ],
+    "page": 412,
+    "infoPage": 414,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AD9B6",
+        "building": "0098",
+        "unit": 18
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于1920 年代，1960 年代改建。",
+      "类型": "民居",
+      "历史建筑总面积": "56.48m 2",
+      "院落组成": "包括正房、天井、东榉头及西南角建筑。"
+    }
+  },
+  {
+    "id": "041",
+    "title": "顶街304 号",
+    "address": "顶街304 号",
+    "codes": [
+      "D304"
+    ],
+    "page": 422,
+    "infoPage": 424,
+    "status": "需人工复核",
+    "note": "D304 轮廓外待核",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于清康熙十九年（1680）。",
+      "类型": "民居",
+      "历史建筑总面积": "58.00m 2",
+      "院落组成": "包括顶落正房及天井、后落正房及天井。"
+    }
+  },
+  {
+    "id": "042",
+    "title": "顶街305 号",
+    "address": "顶街305 号",
+    "codes": [
+      "D305"
+    ],
+    "page": 434,
+    "infoPage": 436,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1B1906",
+        "building": "0034",
+        "unit": 12
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "54.38 m 2",
+      "院落组成": "包括正房、天井、天井西侧厢房。"
+    }
+  },
+  {
+    "id": "043",
+    "title": "顶街309 号",
+    "address": "顶街309 号",
+    "codes": [
+      "D309"
+    ],
+    "page": 444,
+    "infoPage": 446,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1B18CA",
+        "building": "0025",
+        "unit": 12
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于民国时期（1920 年代）。",
+      "类型": "民居",
+      "历史建筑总面积": "74.86m 2",
+      "院落组成": "包括正房、两榉头、天井及后院。"
+    }
+  },
+  {
+    "id": "044",
+    "title": "顶街喇叭巷317 号",
+    "address": "顶街喇叭巷317 号",
+    "codes": [
+      "D317"
+    ],
+    "page": 454,
+    "infoPage": 456,
+    "status": "需人工复核",
+    "note": "D317 轮廓外待核（2175 / 2183 / 2174）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1B237E",
+        "building": "2175",
+        "unit": 2
+      },
+      {
+        "handle": "1AF2F5",
+        "building": "2183",
+        "unit": 2
+      },
+      {
+        "handle": "1AF33B",
+        "building": "2174",
+        "unit": 2
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "95.02m 2",
+      "院落组成": "包括正房、两榉头及天井。"
+    }
+  },
+  {
+    "id": "045",
+    "title": "顶街喇叭巷318 号",
+    "address": "顶街喇叭巷318 号",
+    "codes": [
+      "D318"
+    ],
+    "page": 464,
+    "infoPage": 466,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1B1B58",
+        "building": "0461",
+        "unit": 2
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "105.63 m 2",
+      "院落组成": "包括下落正房、天井、天井东西两侧榉头，及正房北侧西 侧新建附屋。"
+    }
+  },
+  {
+    "id": "046",
+    "title": "顶街321 号",
+    "address": "顶街321 号",
+    "codes": [
+      "D321"
+    ],
+    "page": 474,
+    "infoPage": 476,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1B1B73",
+        "building": "0462",
+        "unit": 2
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "125.54m 2",
+      "院落组成": "包括下落正房、天井，东侧加建建筑以及顶落正房、东榉 头、西侧加建建筑。"
+    }
+  },
+  {
+    "id": "047",
+    "title": "顶街328 号",
+    "address": "顶街328 号",
+    "codes": [
+      "D328"
+    ],
+    "page": 486,
+    "infoPage": 488,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AC7DE",
+        "building": "2241",
+        "unit": 2
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建年代不详，应为清代建筑。",
+      "类型": "民居",
+      "历史建筑总面积": "169.88m 2",
+      "院落组成": "仅存正房及前方狭长天井。"
+    }
+  },
+  {
+    "id": "048",
+    "title": "顶街333 号（方氏宗祠）",
+    "address": "顶街333 号",
+    "codes": [
+      "D333"
+    ],
+    "page": 496,
+    "infoPage": 498,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1ACD7C",
+        "building": "2283",
+        "unit": 1
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于民国时期，据称略早于福成楼。",
+      "类型": "民居",
+      "历史建筑总面积": "118.71m 2",
+      "院落组成": "包括二层北楼、二层南楼、一层西屋及天井。"
+    }
+  },
+  {
+    "id": "049",
+    "title": "公园街358 号",
+    "address": "顶街358 号",
+    "codes": [
+      "D358"
+    ],
+    "page": 506,
+    "infoPage": 508,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AD1FE",
+        "building": "2165",
+        "unit": 2
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "103.90 m 2",
+      "院落组成": "包括正房、天井、天井西侧榉头。"
+    }
+  },
+  {
+    "id": "050",
+    "title": "顶街360 号",
+    "address": "顶街360 号",
+    "codes": [
+      "D360"
+    ],
+    "page": 516,
+    "infoPage": 518,
+    "status": "需人工复核",
+    "note": "D360 轮廓外待核（2122 / 2134 / 2110）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1AC839",
+        "building": "2122",
+        "unit": 3
+      },
+      {
+        "handle": "1AC036",
+        "building": "2134",
+        "unit": 3
+      },
+      {
+        "handle": "1ACAC6",
+        "building": "2110",
+        "unit": 3
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建年代不详，1980 年代曾加建并维修。",
+      "类型": "民居",
+      "历史建筑总面积": "89.20m 2",
+      "院落组成": "仅存两残段正房。"
+    }
+  },
+  {
+    "id": "051",
+    "title": "顶街361 号（胡氏祖祠）",
+    "address": "顶街361 号",
+    "codes": [
+      "D361"
+    ],
+    "page": 528,
+    "infoPage": 530,
+    "status": "需人工复核",
+    "note": "D361 轮廓外待核（2135）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1AD232",
+        "building": "2135",
+        "unit": 3
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建年代不详，二层为近数十年增建。",
+      "类型": "民居",
+      "历史建筑总面积": "215.44m 2",
+      "院落组成": "包括正房、两榉头及天井。"
+    }
+  },
+  {
+    "id": "052",
+    "title": "顶街364 号",
+    "address": "顶街364 号",
+    "codes": [
+      "D364"
+    ],
+    "page": 538,
+    "infoPage": 540,
+    "status": "需人工复核",
+    "note": "D364 轮廓外待核",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "106.36m 2",
+      "院落组成": "包括正房、前院天井、两榉头及后院。"
+    }
+  },
+  {
+    "id": "053",
+    "title": "顶街366 号",
+    "address": "顶街366 号",
+    "codes": [
+      "D366"
+    ],
+    "page": 548,
+    "infoPage": 550,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1ACBE1",
+        "building": "2085",
+        "unit": 3
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "90.09 m 2",
+      "院落组成": "包括正房、天井、天井东侧新建厢房及西侧榉头。"
+    }
+  },
+  {
+    "id": "054",
+    "title": "顶街370 号",
+    "address": "顶街370 号",
+    "codes": [
+      "D370"
+    ],
+    "page": 558,
+    "infoPage": 560,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1ABF1D",
+        "building": "2097",
+        "unit": 2
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "125.61m 2",
+      "院落组成": "仅存正房及天井。"
+    }
+  },
+  {
+    "id": "055",
+    "title": "顶街376 号",
+    "address": "顶街376 号",
+    "codes": [
+      "D376"
+    ],
+    "page": 568,
+    "infoPage": 570,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AC85A",
+        "building": "2033",
+        "unit": 3
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "77.33 m 2",
+      "院落组成": "包括正房、天井、天井东侧厢房及西侧榉头。"
+    }
+  },
+  {
+    "id": "056",
+    "title": "顶街384-5 号",
+    "address": "顶街384-5 号",
+    "codes": [
+      "D384-5"
+    ],
+    "page": 578,
+    "infoPage": 580,
+    "status": "需人工复核",
+    "note": "D384-5 同号多处待核（2059）；D384-5 同号多处待核（2022）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1AC783",
+        "building": "2059",
+        "unit": 2
+      },
+      {
+        "handle": "1ACA5A",
+        "building": "2022",
+        "unit": 3
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "64.58 ㎡",
+      "院落组成": "一进院，包括正房、东西两座平顶楼房。"
+    }
+  },
+  {
+    "id": "057",
+    "title": "顶街384-6 号",
+    "address": "顶街384-6 号",
+    "codes": [
+      "D384-6"
+    ],
+    "page": 588,
+    "infoPage": 590,
+    "status": "需人工复核",
+    "note": "D384-6 轮廓外待核（2028）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1AC882",
+        "building": "2028",
+        "unit": 3
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "建造年代不详，原为顶街387 号刘氏祖祠后落，今独立成 户。",
+      "类型": "民居",
+      "历史建筑总面积": "134.78 ㎡",
+      "院落组成": "一进院，包括东西两榉头和正房。"
+    }
+  },
+  {
+    "id": "058",
+    "title": "公园街95 号",
+    "address": "公园街95 号",
+    "codes": [
+      "G95"
+    ],
+    "page": 598,
+    "infoPage": 600,
+    "status": "需人工复核",
+    "note": "G95 轮廓外待核（1638 / 1630）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1179E1",
+        "building": "1638",
+        "unit": 5
+      },
+      {
+        "handle": "1179DE",
+        "building": "1630",
+        "unit": 5
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "60.31m 2",
+      "院落组成": "包括正房、南榉头、前院及天井。"
+    }
+  },
+  {
+    "id": "059",
+    "title": "公园街105-1 号（“芝兰茂”）",
+    "address": "公园街105-1 号",
+    "codes": [
+      "G105-1"
+    ],
+    "page": 608,
+    "infoPage": 610,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10059A",
+        "building": "1626",
+        "unit": 5
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "123.68m 2",
+      "院落组成": "仅存正房。"
+    }
+  },
+  {
+    "id": "060",
+    "title": "无（户主口述为公园街106 号）",
+    "address": "无门牌号（户主口述为公园街106 号）",
+    "codes": [
+      "G106"
+    ],
+    "page": 618,
+    "infoPage": 620,
+    "status": "需人工复核",
+    "note": "原档无门牌，公园街106号为户主口述。",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "10624",
+        "building": "1643",
+        "unit": 21
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "93.65 m 2",
+      "院落组成": "包括正房、天井、天井南北两侧榉头。"
+    }
+  },
+  {
+    "id": "061",
+    "title": "公园街107 号",
+    "address": "公园街107 号",
+    "codes": [
+      "G107"
+    ],
+    "page": 628,
+    "infoPage": 630,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "FF97E",
+        "building": "1597",
+        "unit": 6
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "62.11 m 2",
+      "院落组成": "包括正房、天井及天井东侧榉头。"
+    }
+  },
+  {
+    "id": "062",
+    "title": "公园街尖石脚110 号",
+    "address": "公园街尖石脚110 号",
+    "codes": [
+      "G110"
+    ],
+    "page": 638,
+    "infoPage": 640,
+    "status": "需人工复核",
+    "note": "G110 轮廓外待核",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "68.79m 2",
+      "院落组成": "包括前院正房、单榉头、天井、后院及后院加建建筑。"
+    }
+  },
+  {
+    "id": "063",
+    "title": "公园街138 号",
+    "address": "公园街138 号",
+    "codes": [
+      "G138"
+    ],
+    "page": 648,
+    "infoPage": 650,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1054B",
+        "building": "1668",
+        "unit": 21
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建年代不详，上世纪90 年代曾维修。",
+      "类型": "民居",
+      "历史建筑总面积": "72.85m 2",
+      "院落组成": "包括正房、西榉头、天井、东侧加建角房及院门前三角形 庭院。"
+    }
+  },
+  {
+    "id": "064",
+    "title": "公园街146 号",
+    "address": "公园街146 号",
+    "codes": [
+      "G146"
+    ],
+    "page": 658,
+    "infoPage": 660,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1053C",
+        "building": "0602",
+        "unit": 7
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建年代不详。使用过程中，右次间有较大改动，改为二 层砖混现建。",
+      "类型": "民居",
+      "历史建筑总面积": "103.47 m 2",
+      "院落组成": "包括正房、天井、天井南北两侧榉头。"
+    }
+  },
+  {
+    "id": "065",
+    "title": "公园街东门楼脚150 号",
+    "address": "公园街东门楼脚150 号",
+    "codes": [
+      "G150"
+    ],
+    "page": 668,
+    "infoPage": 670,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "B716",
+        "building": "0628",
+        "unit": 22
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "103.75m 2",
+      "院落组成": "包括正房、两榉头及天井。"
+    }
+  },
+  {
+    "id": "066",
+    "title": "公园街东门楼脚154 号",
+    "address": "公园街东门楼脚154 号",
+    "codes": [
+      "G154"
+    ],
+    "page": 678,
+    "infoPage": 680,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "B773",
+        "building": "0612",
+        "unit": 22
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "95.09m 2",
+      "院落组成": "包括正房、两榉头及天井。"
+    }
+  },
+  {
+    "id": "067",
+    "title": "公园街东门楼脚155 号",
+    "address": "公园街东门楼脚155 号",
+    "codes": [
+      "G155"
+    ],
+    "page": 688,
+    "infoPage": 690,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "B776",
+        "building": "0605",
+        "unit": 22
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "72.64m 2",
+      "院落组成": "包括正房、东榉头及天井。"
+    }
+  },
+  {
+    "id": "068",
+    "title": "公园街东门楼脚156 号",
+    "address": "公园街东门楼脚156 号",
+    "codes": [
+      "G156"
+    ],
+    "page": 698,
+    "infoPage": 700,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "B779",
+        "building": "0597",
+        "unit": 22
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "89.97 m 2",
+      "院落组成": "包括正房、天井、东西两侧新建榉头。"
+    }
+  },
+  {
+    "id": "069",
+    "title": "公园街东门楼脚162 号",
+    "address": "公园街东门楼脚162 号",
+    "codes": [
+      "G162"
+    ],
+    "page": 708,
+    "infoPage": 710,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10240",
+        "building": "0572",
+        "unit": 7
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建年代不详，1990 年代曾维修。",
+      "类型": "民居",
+      "历史建筑总面积": "136.82m 2",
+      "院落组成": "包括正房、天井及单榉头。"
+    }
+  },
+  {
+    "id": "070",
+    "title": "公园街菜园底201 号",
+    "address": "公园街菜园底201 号",
+    "codes": [
+      "G201"
+    ],
+    "page": 718,
+    "infoPage": 720,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "B5BF",
+        "building": "0878",
+        "unit": 22
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "96.67m 2",
+      "院落组成": "包括正房、两榉头及天井。"
+    }
+  },
+  {
+    "id": "071",
+    "title": "公园街菜园底202 号",
+    "address": "公园街菜园底202 号",
+    "codes": [
+      "G202"
+    ],
+    "page": 728,
+    "infoPage": 730,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "B633",
+        "building": "1501",
+        "unit": 22
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "142.21m 2",
+      "院落组成": "包括正房、天井、东侧新建榉头。"
+    }
+  },
+  {
+    "id": "072",
+    "title": "公园街菜园底203 号",
+    "address": "公园街菜园底203 号",
+    "codes": [
+      "G203"
+    ],
+    "page": 738,
+    "infoPage": 740,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "B6B9",
+        "building": "1494",
+        "unit": 22
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "100.17m 2",
+      "院落组成": "包括正房、两榉头及天井。"
+    }
+  },
+  {
+    "id": "073",
+    "title": "公园街菜园底206 号",
+    "address": "公园街菜园底206 号",
+    "codes": [
+      "G206"
+    ],
+    "page": 748,
+    "infoPage": 750,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "2220",
+        "building": "0883",
+        "unit": 22
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "62.06m 2",
+      "院落组成": "包括正房、两榉头及天井。"
+    }
+  },
+  {
+    "id": "074",
+    "title": "公园街城煌公前239 号",
+    "address": "公园街城煌公前239 号",
+    "codes": [
+      "G239"
+    ],
+    "page": 758,
+    "infoPage": 760,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10463",
+        "building": "0636",
+        "unit": 21
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建年代不详，1990 年代曾维修。",
+      "类型": "民居",
+      "历史建筑总面积": "132.84m 2",
+      "院落组成": "包括正房、天井及东厢房。"
+    }
+  },
+  {
+    "id": "075",
+    "title": "公园街249 号",
+    "address": "公园街249 号",
+    "codes": [
+      "G249"
+    ],
+    "page": 768,
+    "infoPage": 770,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "108C0",
+        "building": "0747",
+        "unit": 10
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "134.90m 2",
+      "院落组成": "包括正房、东榉头、天井及后院。"
+    }
+  },
+  {
+    "id": "076",
+    "title": "公园街258 号",
+    "address": "公园街258 号",
+    "codes": [
+      "G258"
+    ],
+    "page": 778,
+    "infoPage": 780,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10E24",
+        "building": "0768",
+        "unit": 10
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "63.47m 2",
+      "院落组成": "包括正房、两榉头及天井。"
+    }
+  },
+  {
+    "id": "077",
+    "title": "公园街262 号",
+    "address": "公园街262 号",
+    "codes": [
+      "G262"
+    ],
+    "page": 788,
+    "infoPage": 790,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "12C1A",
+        "building": "0792",
+        "unit": 8
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "135.20m 2",
+      "院落组成": "包括正房、西榉头、天井及后院。"
+    }
+  },
+  {
+    "id": "078",
+    "title": "公园街274 号",
+    "address": "公园街274 号",
+    "codes": [
+      "G274"
+    ],
+    "page": 798,
+    "infoPage": 800,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10A93D",
+        "building": "1693",
+        "unit": 8
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "74.08 m 2",
+      "院落组成": "包括正房、天井、天井东南侧新建角间。"
+    }
+  },
+  {
+    "id": "079",
+    "title": "公园街龙脊顶297 号",
+    "address": "公园街龙脊顶343 号",
+    "codes": [
+      "G343",
+      "G297"
+    ],
+    "page": 808,
+    "infoPage": 810,
+    "status": "需人工复核",
+    "note": "目录和封页写343号，正文信息表及照片题注（PDF第812–813页）写297号。297号优先复核。；G343 范围外标注；G343 一块多号待核（0954）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "108E2",
+        "building": "0760",
+        "unit": 10
+      },
+      {
+        "handle": "10A910",
+        "building": "0954",
+        "unit": 16
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "94.20m 2",
+      "院落组成": "包括正房、两榉头及天井。"
+    }
+  },
+  {
+    "id": "080",
+    "title": "公园街312 号",
+    "address": "公园街312 号",
+    "codes": [
+      "G312"
+    ],
+    "page": 818,
+    "infoPage": 820,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10C31",
+        "building": "1311",
+        "unit": 17
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "89.12 m 2",
+      "院落组成": "包括正房、天井、东西两侧榉头及后院。"
+    }
+  },
+  {
+    "id": "081",
+    "title": "公园街280 号",
+    "address": "公园街280 号",
+    "codes": [
+      "G280"
+    ],
+    "page": 828,
+    "infoPage": 830,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1837",
+        "building": "1709",
+        "unit": 10
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "85.14m 2",
+      "院落组成": "包括正房及天井。"
+    }
+  },
+  {
+    "id": "082",
+    "title": "公园街三仙洞340 号",
+    "address": "公园街三仙洞340 号",
+    "codes": [
+      "G340"
+    ],
+    "page": 838,
+    "infoPage": 840,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10A7E7",
+        "building": "1107",
+        "unit": 10
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "68.33m 2",
+      "院落组成": "仅存正房及天井。"
+    }
+  },
+  {
+    "id": "083",
+    "title": "公园街文公祠脚343 号并344 号",
+    "address": "公园街文公祠脚343 号并344 号",
+    "codes": [
+      "G343",
+      "G344"
+    ],
+    "page": 848,
+    "infoPage": 850,
+    "status": "需人工复核",
+    "note": "另有档案使用同一门牌号，需用巷名和定位图区分。；G343 范围外标注；G343 一块多号待核（0954）；G344 范围外标注；G344 一块多号待核（0954）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "10A910",
+        "building": "0954",
+        "unit": 16
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "57.90 m 2",
+      "院落组成": "包括正房、天井及天井西侧榉头。"
+    }
+  },
+  {
+    "id": "084",
+    "title": "公园街三仙洞356 号",
+    "address": "公园街三仙洞356 号",
+    "codes": [
+      "G356"
+    ],
+    "page": 858,
+    "infoPage": 860,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10B24C",
+        "building": "0959",
+        "unit": 16
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [
+      "G356"
+    ],
+    "surveyAligned": true,
+    "fields": {
+      "沿革": "始建年代不详，2000 年左右曾维修。",
+      "类型": "民居",
+      "历史建筑总面积": "68.39m 2",
+      "院落组成": "一进院，包括正房、东榉头。"
+    }
+  },
+  {
+    "id": "085",
+    "title": "公园街416 号",
+    "address": "公园街416 号",
+    "codes": [
+      "G416"
+    ],
+    "page": 868,
+    "infoPage": 870,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10B1A9",
+        "building": "1138",
+        "unit": 16
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [
+      "G416"
+    ],
+    "surveyAligned": true,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "29.46 m 2",
+      "院落组成": "包括下落正房、下落天井、下落天井西侧厢房、顶落正房 及顶落天井。"
+    }
+  },
+  {
+    "id": "086",
+    "title": "公园街419 号",
+    "address": "公园街419 号",
+    "codes": [
+      "G419"
+    ],
+    "page": 878,
+    "infoPage": 880,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10B1AA",
+        "building": "1140",
+        "unit": 16
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [
+      "G419"
+    ],
+    "surveyAligned": true,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "193.38m 2",
+      "院落组成": "包括正房、两榉头及天井。"
+    }
+  },
+  {
+    "id": "087",
+    "title": "公园街文公祠脚442 号",
+    "address": "公园街文公祠脚442 号",
+    "codes": [
+      "G442"
+    ],
+    "page": 888,
+    "infoPage": 890,
+    "status": "未见同号",
+    "note": "G442 未见同号",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "44.58m 2",
+      "院落组成": "包括正房、天井及东榉头。"
+    }
+  },
+  {
+    "id": "088",
+    "title": "公园街文公祠脚443 号",
+    "address": "公园街文公祠脚443 号",
+    "codes": [
+      "G443"
+    ],
+    "page": 898,
+    "infoPage": 900,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "10AAAC",
+        "building": "0929",
+        "unit": 8
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "48.43m 2",
+      "院落组成": "包括正房、庭院及两榉头。"
+    }
+  },
+  {
+    "id": "089",
+    "title": "公园街楼仔厝459 号",
+    "address": "公园街楼仔厝459 号",
+    "codes": [
+      "G459"
+    ],
+    "page": 908,
+    "infoPage": 910,
+    "status": "单号可定位",
+    "note": "旧同号有标注删除记录，新版仍另有一个已配对落栋。；G459 新版已删除",
+    "targets": [
+      {
+        "handle": "10AB7C",
+        "building": "0547",
+        "unit": 8
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "138.74 m 2",
+      "院落组成": "包括正房、耳房、天井、西南角现代建筑、后院及附屋。"
+    }
+  },
+  {
+    "id": "090",
+    "title": "公园街462 号",
+    "address": "公园街462 号",
+    "codes": [
+      "G462"
+    ],
+    "page": 918,
+    "infoPage": 920,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "12C3C",
+        "building": "0534",
+        "unit": 8
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "108.25m 2",
+      "院落组成": "包括正房及庭院。"
+    }
+  },
+  {
+    "id": "091",
+    "title": "公园街464 号",
+    "address": "公园街464 号",
+    "codes": [
+      "G464"
+    ],
+    "page": 928,
+    "infoPage": 930,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "123947",
+        "building": "0541",
+        "unit": 8
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "64.68m 2",
+      "院落组成": "包括正房、两榉头及天井。"
+    }
+  },
+  {
+    "id": "092",
+    "title": "公园街469 号",
+    "address": "公园街469 号",
+    "codes": [
+      "G469"
+    ],
+    "page": 938,
+    "infoPage": 940,
+    "status": "未见同号",
+    "note": "G469 未见同号",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "93.08m 2",
+      "院落组成": "包括正房、前院及后院。"
+    }
+  },
+  {
+    "id": "093",
+    "title": "公园街石仔路476 号",
+    "address": "公园街石仔路476 号",
+    "codes": [
+      "G476"
+    ],
+    "page": 948,
+    "infoPage": 950,
+    "status": "未见同号",
+    "note": "G476 未见同号",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "49.90m 2",
+      "院落组成": "包括下落正房、顶落正房、天井、两榉头及后院。"
+    }
+  },
+  {
+    "id": "094",
+    "title": "公园街石仔路479 号",
+    "address": "公园街石仔路479 号",
+    "codes": [
+      "G479"
+    ],
+    "page": 960,
+    "infoPage": 962,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1080A",
+        "building": "0671",
+        "unit": 9
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建年代不详，在此后使用过程中无较大改动。",
+      "类型": "民居",
+      "历史建筑总面积": "54.50 m 2",
+      "院落组成": "包括顶落正房、下落正房、天井及两榉头。"
+    }
+  },
+  {
+    "id": "095",
+    "title": "公园街石仔路480 号并481 号",
+    "address": "公园街石仔路480 号并481 号",
+    "codes": [
+      "G480",
+      "G481"
+    ],
+    "page": 970,
+    "infoPage": 972,
+    "status": "多号均可定位",
+    "note": "按门牌分别定位，院落归属及保护范围待核。",
+    "targets": [
+      {
+        "handle": "107FE",
+        "building": "0667",
+        "unit": 9
+      },
+      {
+        "handle": "107F8",
+        "building": "0673",
+        "unit": 9
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "30.79m 2",
+      "院落组成": "包括正房、天井、门屋、东榉头，后院及门屋前附屋。"
+    }
+  },
+  {
+    "id": "096",
+    "title": "公园街石仔路483 号",
+    "address": "公园街石仔路483 号",
+    "codes": [
+      "G483"
+    ],
+    "page": 980,
+    "infoPage": 982,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1C6B",
+        "building": "0666",
+        "unit": 9
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "108.99 m 2",
+      "院落组成": "包括正房、东榉头及天井。"
+    }
+  },
+  {
+    "id": "097",
+    "title": "公园街498 号并491 号",
+    "address": "公园街498 号并491 号",
+    "codes": [
+      "G498",
+      "G491"
+    ],
+    "page": 990,
+    "infoPage": 992,
+    "status": "多号均可定位",
+    "note": "按门牌分别定位，院落归属及保护范围待核。；两栋分处单元5与9，轮廓中心相距约25米，优先比对档案定位图。",
+    "targets": [
+      {
+        "handle": "1ABCE3",
+        "building": "1854",
+        "unit": 5
+      },
+      {
+        "handle": "1ABCD7",
+        "building": "1526",
+        "unit": 9
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "218.80 m 2",
+      "院落组成": "包括下落正房、两榉头、天井与顶落正房、两榉头、天井。"
+    }
+  },
+  {
+    "id": "098",
+    "title": "公园街515 号",
+    "address": "公园街515 号",
+    "codes": [
+      "G515"
+    ],
+    "page": 1001,
+    "infoPage": 1003,
+    "status": "需人工复核",
+    "note": "G515 一块多号待核（1877）",
+    "targets": [],
+    "candidates": [
+      {
+        "handle": "1AB270",
+        "building": "1877",
+        "unit": 5
+      }
+    ],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "277.70m 2",
+      "院落组成": "包括正房及天井。"
+    }
+  },
+  {
+    "id": "099",
+    "title": "公园街520 号",
+    "address": "公园街520 号",
+    "codes": [
+      "G520"
+    ],
+    "page": 1011,
+    "infoPage": 1013,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AB2D6",
+        "building": "0511",
+        "unit": 8
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "沿革": "始建于1958 年。",
+      "类型": "民居",
+      "历史建筑总面积": "263.35m 2",
+      "院落组成": "包括正房、庭院及多座新建建筑。"
+    }
+  },
+  {
+    "id": "100",
+    "title": "公园街顶街路536 号",
+    "address": "公园街顶街路536 号",
+    "codes": [
+      "G536"
+    ],
+    "page": 1021,
+    "infoPage": 1023,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AB5D8",
+        "building": "0127",
+        "unit": 8
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [
+      "G536"
+    ],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "104.50 m 2",
+      "院落组成": "包括正房、天井、两榉头、后院及附屋。"
+    }
+  },
+  {
+    "id": "101",
+    "title": "公园街顶街路553 号",
+    "address": "公园街顶街路553 号",
+    "codes": [
+      "G553"
+    ],
+    "page": 1031,
+    "infoPage": 1033,
+    "status": "未见同号",
+    "note": "G553 未见同号",
+    "targets": [],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "81.25m 2",
+      "院落组成": "包括南部现代建筑、前院正房、天井、两榉头及后院正房、 天井。"
+    }
+  },
+  {
+    "id": "102",
+    "title": "公园街561 号",
+    "address": "公园街561 号",
+    "codes": [
+      "G561"
+    ],
+    "page": 1043,
+    "infoPage": 1045,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1AB84A",
+        "building": "0315",
+        "unit": 4
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "94.95m 2",
+      "院落组成": "包括正房、天井、后院、西榉头及后院附屋。"
+    }
+  },
+  {
+    "id": "103",
+    "title": "公园街570 号",
+    "address": "公园街570 号",
+    "codes": [
+      "G570"
+    ],
+    "page": 1053,
+    "infoPage": 1055,
+    "status": "单号可定位",
+    "note": "可查门牌落栋，档案范围仍以平面图核对。",
+    "targets": [
+      {
+        "handle": "1ABAE1",
+        "building": "0145",
+        "unit": 25
+      }
+    ],
+    "candidates": [],
+    "surveyIds": [],
+    "surveyAligned": false,
+    "fields": {
+      "类型": "民居",
+      "历史建筑总面积": "163.70m 2",
+      "院落组成": "包括正房、前院、后院、后院附属建筑及西护厝。"
+    }
+  }
+]

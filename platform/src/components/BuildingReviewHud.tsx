@@ -1,4 +1,4 @@
-import { BUILDING_STATUS_META, type BuildingStatus } from "@/config"
+import { BUILDING_STATUS_META, SELECT_OUTLINE_COLOR, SURVEY_OUTLINE_COLOR, type BuildingStatus } from "@/config"
 import type { BuildingFeature } from "@/lib/buildings"
 
 interface Props {
@@ -10,17 +10,20 @@ interface Props {
   onCancel: () => void
 }
 
-export function BuildingLegend() {
+export function BuildingLegend({ surveyCount }: { surveyCount: number | null }) {
+  const rows = surveyCount === null
+    ? (["pending", "confirmed", "rejected"] as const).map(s => BUILDING_STATUS_META[s])
+    : [{ label: `有普查表 · ${surveyCount} 栋`, color: SURVEY_OUTLINE_COLOR }, { label: "筛选外 · 悬停或选中", color: SELECT_OUTLINE_COLOR }]
   return (
     <div className="absolute bottom-3 right-3 px-3 py-2.5 rounded-lg bg-ink-900/90 backdrop-blur border border-ink-700 space-y-1.5 pointer-events-none">
-      <p className="text-[10px] text-sand/50 tracking-widest">建筑审核状态</p>
-      {(["pending", "confirmed", "rejected"] as const).map((s) => (
-        <div key={s} className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full" style={{ background: BUILDING_STATUS_META[s].color }} aria-hidden />
-          <span className="text-[11px] text-sand/80">{BUILDING_STATUS_META[s].label}</span>
+      <p className="text-[10px] text-sand/50 tracking-widest">{surveyCount === null ? "建筑审核状态" : "普查建筑标注"}</p>
+      {rows.map(({ label, color }) => (
+        <div key={label} className="flex items-center gap-2">
+          <span className="w-3 h-0.5 rounded-sm" style={{ background: color }} aria-hidden />
+          <span className="text-[11px] text-sand/80">{label}</span>
         </div>
       ))}
-      <p className="text-[10px] text-sand/35 pt-0.5">点位为建筑中心，点击可单独裁剪</p>
+      <p className="text-[10px] text-sand/35 pt-0.5">{surveyCount === null ? "悬停高亮 CAD 轮廓，点击查看建筑" : "未高亮的建筑也可点击查看"}</p>
     </div>
   )
 }
@@ -40,7 +43,7 @@ export function BuildingReviewHud({ building, status, clipPreview, onConfirm, on
       <span className="text-[11px] text-sand/50">
         {building.unit !== null ? `${String(building.unit).padStart(2, "0")} 单元` : "范围外"}
       </span>
-      <span className="text-[10px] text-sand/35 hidden lg:inline">{clipPreview ? "已按基底裁剪" : "未裁剪"}</span>
+      <span className="text-[10px] text-sand/60 hidden lg:inline whitespace-nowrap">{clipPreview ? "仅看本栋" : "建筑及周边"}</span>
       <div className="h-5 w-px bg-ink-700" aria-hidden />
       <button
         onClick={onConfirm}

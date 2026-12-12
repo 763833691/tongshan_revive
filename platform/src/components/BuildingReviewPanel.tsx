@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { BUILDING_STATUS_META, type BuildingStatus } from "@/config"
 import {
   BUILDING_FLAG_LABEL,
@@ -7,6 +7,8 @@ import {
   type BuildingFeature,
 } from "@/lib/buildings"
 import { cn } from "@/lib/utils"
+import { doorPair, doorSearchKey, surveysForBuilding } from "@/lib/surveys"
+import { useSurveyAssociationReviews } from "@/lib/surveyAssociationReview"
 
 type StatusFilter = "all" | BuildingStatus
 
@@ -19,6 +21,7 @@ interface Props {
   counts: BuildingCounts
   clipPreview: boolean
   onClipPreview: (on: boolean) => void
+  onSurveyMapChange: (matches: BuildingFeature[] | null) => void
   onSelect: (id: string | null) => void
   onConfirm: (id: string) => void
   onReject: (id: string) => void
@@ -51,10 +54,12 @@ function statusText(s: BuildingStatus) {
 }
 
 export function BuildingReviewPanel(p: Props) {
+  const surveyReviews = useSurveyAssociationReviews()
   const [kw, setKw] = useState("")
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
   const [unitFilter, setUnitFilter] = useState<string>("all")
   const [onlySuspicious, setOnlySuspicious] = useState(false)
+  const [onlySurveyed, setOnlySurveyed] = useState(false)
   const [autoNext, setAutoNext] = useState(true)
 
   const unitOptions = useMemo(() => {
@@ -65,17 +70,32 @@ export function BuildingReviewPanel(p: Props) {
 
   const filtered = useMemo(() => {
     const q = kw.trim().toLowerCase()
-    return p.buildings.filter((b) => {
+    const matches = p.buildings.filter((b) => {
       if (unitFilter === "outside" ? b.unit !== null : unitFilter !== "all" && b.unit !== Number(unitFilter)) return false
       if (onlySuspicious && !isSuspicious(b)) return false
+      const surveys = surveysForBuilding(b.id, surveyReviews)
+      if (onlySurveyed && !surveys.length) return false
       const s = buildingStatusOf(b.id, p.statuses)
       if (statusFilter !== "all" && s !== statusFilter) return false
       if (!q) return true
       return b.code.includes(q) || b.id.toLowerCase().includes(q) || (b.unit !== null && String(b.unit).includes(q))
+        || surveys.some(id => id.toLowerCase().includes(q))
+        || !!doorPair(b.id)?.numbers.some(n => doorSearchKey(n).includes(doorSearchKey(q)))
     })
-  }, [p.buildings, p.statuses, kw, statusFilter, unitFilter, onlySuspicious])
+    if (q) {
+      const exact = (b: BuildingFeature) => doorSearchKey(doorPair(b.id)?.paired ?? "") === doorSearchKey(q)
+      matches.sort((a,b) => Number(exact(b)) - Number(exact(a)))
+    }
+    return matches
+  }, [p.buildings, p.statuses, kw, statusFilter, unitFilter, onlySuspicious, onlySurveyed, surveyReviews])
+
+  const { onSurveyMapChange } = p
+  useEffect(() => {
+    onSurveyMapChange(onlySurveyed ? filtered : null)
+  }, [onSurveyMapChange, onlySurveyed, filtered])
 
   const selected = p.selected ? p.buildings.find((b) => b.id === p.selected) : null
+  const selectedDoor = selected && doorPair(selected.id)
   const selectedStatus = selected ? buildingStatusOf(selected.id, p.statuses) : "pending"
 
   const nextPending = (currentId: string) => {
@@ -140,15 +160,20 @@ export function BuildingReviewPanel(p: Props) {
         </div>
         <div className="flex items-center justify-between text-[10px] text-sand/40">
           <span>确认 / 待审 / 剔除</span>
-          <label className="flex items-center gap-1.5 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={p.clipPreview}
-              onChange={(e) => p.onClipPreview(e.target.checked)}
-              className="accent-[#d4452c]"
-            />
-            裁剪预览
-          </label>
+          <div role="group" aria-label="建筑查看范围" className="flex gap-2 text-[11px] text-sand/85">
+            {[false, true].map((single) => (
+              <label key={String(single)} className="flex items-center gap-1 py-1 cursor-pointer">
+                <input
+                  type="radio"
+                  name="building-review-view"
+                  checked={p.clipPreview === single}
+                  onChange={() => p.onClipPreview(single)}
+                  className="accent-[#e8b74a]"
+                />
+                {single ? "仅看本栋" : "建筑及周边"}
+              </label>
+            ))}
+          </div>
         </div>
 
         {p.error && (
@@ -160,7 +185,8 @@ export function BuildingReviewPanel(p: Props) {
         <input
           value={kw}
           onChange={(e) => setKw(e.target.value)}
-          placeholder="搜索编号 / 单元 / CAD 句柄"
+          aria-label="搜索建筑或普查编号"
+            placeholder="搜索建筑 / 门牌 / 普查编号 / 单元 / CAD 句柄"
           className="w-full h-8 px-2.5 text-xs bg-ink-850 border border-ink-700 rounded-lg text-paper placeholder:text-sand/40 outline-none focus:border-cinnabar/70 transition-colors"
         />
 
@@ -196,6 +222,11 @@ export function BuildingReviewPanel(p: Props) {
             ))}
             <option value="outside">范围外</option>
           </select>
+          <button type="button" data-survey-map-toggle aria-pressed={onlySurveyed} title="筛选有普查表的建筑并在地图上高亮，仍可点选其他建筑" onClick={() => setOnlySurveyed(!onlySurveyed)}
+            className={cn("h-7 px-2 rounded-md border text-[11px] cursor-pointer whitespace-nowrap",
+              onlySurveyed ? "border-[#5fbf8a]/70 bg-[#5fbf8a]/15 text-[#83cfac]" : "border-ink-700 text-sand/65 hover:text-paper")}>
+            有普查表
+          </button>
           <button
             onClick={() => setOnlySuspicious(!onlySuspicious)}
             className={cn(
@@ -248,6 +279,7 @@ export function BuildingReviewPanel(p: Props) {
               </span>
               <span className="flex-1 text-[10px] text-sand/55 truncate">
                 {b.unit !== null ? `${String(b.unit).padStart(2, "0")} 单元` : "范围外"}
+                {surveysForBuilding(b.id, surveyReviews).length > 0 && <span className="text-[#83cfac]"> · {surveysForBuilding(b.id, surveyReviews).join(" / ")}</span>}
                 {isSuspicious(b) && <span className="text-[#e0b25a]"> · 可疑</span>}
               </span>
               <span className="text-[10px] text-sand/55 tabular-nums">{b.areaM2.toFixed(0)} m²</span>
@@ -293,6 +325,7 @@ export function BuildingReviewPanel(p: Props) {
             <Stat label="所属单元" value={selected.unit !== null ? `${String(selected.unit).padStart(2, "0")} 单元` : "范围外"} />
             <Stat label="CAD 句柄" value={selected.cadHandle} />
           </div>
+          <p className="text-xs text-sand/80">{selectedDoor?.paired ? "纠正 CAD 配对门牌" : "CAD 门牌待核"} · {selectedDoor?.paired ?? (selectedDoor?.numbers.join(" / ") || "暂无落入轮廓的编号")}</p>
 
           {selected.flags.length > 0 && (
             <div className="flex flex-wrap gap-1">
@@ -345,7 +378,7 @@ export function BuildingReviewPanel(p: Props) {
             </button>
           </div>
           <p className="text-[10px] text-sand/35 leading-relaxed">
-            确认或剔除都可撤销；选中后模型按该建筑基底裁剪（外扩 0.8 m 以免切掉出檐），只加金色描边、不覆盖原贴图。描边粗细在右上「显示设置」调整。快捷键：Enter 确认 · X 剔除 · Esc 取消 · Ctrl+Z 撤销。
+            可在「显示设置」调整选中建筑的线宽。快捷键：Enter 确认 · X 剔除 · Esc 取消 · Ctrl+Z 撤销。
           </p>
         </div>
       )}
